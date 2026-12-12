@@ -330,7 +330,7 @@ serve(async (req) => {
     // Fetch from primary source
     try {
       console.log('[fetch-web3-incidents] Fetching from primary source...');
-      const response1 = await fetch('https://api.firecrawl.dev/v1/scrape', {
+      const response1 = await fetch('https://api.firecrawl.dev/v2/scrape', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${firecrawlApiKey}`,
@@ -356,7 +356,8 @@ serve(async (req) => {
           sourceResults.push({ source: 'primary', found: 0, errors: ['Empty provider response'] });
         }
       } else {
-        sourceResults.push({ source: 'primary', found: 0, errors: ['Failed to fetch'] });
+        console.error(`[fetch-web3-incidents] Primary source answered ${response1.status}`);
+        sourceResults.push({ source: 'primary', found: 0, errors: [`Provider answered ${response1.status}`] });
       }
     } catch (e) {
       console.error('[fetch-web3-incidents] Primary source error:', e);

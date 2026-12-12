@@ -59,7 +59,7 @@ serve(async (req) => {
       );
     }
 
-    console.log(`[admin-analytics] Admin ${user.email} accessing analytics`);
+    console.log(`[admin-analytics] Admin ${user.id} accessing analytics`);
 
     // Parse request body for date range
     let startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
