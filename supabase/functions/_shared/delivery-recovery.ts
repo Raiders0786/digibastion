@@ -29,16 +29,24 @@ const REQUIRED_JOB_GROUPS: { label: string; names: string[]; maxHours: number }[
 ];
 
 /** Labels of required job groups that are missing, switched off or have not run in time. */
-export function overdueJobGroups(jobs: JobRun[], now: Date): string[] {
+/**
+ * `runningSince` is when the database last started. A job cannot have run
+ * before that, so its allowed silence is counted from the later of its last
+ * run and the restart: a six-hourly job is not overdue minutes after a restart.
+ */
+export function overdueJobGroups(jobs: JobRun[], now: Date, runningSince?: string | null): string[] {
+  const started = runningSince ? Date.parse(runningSince) : Number.NaN;
   return REQUIRED_JOB_GROUPS.filter(({ names, maxHours }) => {
     const active = jobs.filter((job) => names.includes(job.jobname) && job.active);
+    if (active.length === 0) return true;
     return !active.some((job) => {
       const last = job.last_run ? Date.parse(job.last_run) : Number.NaN;
-      return Number.isFinite(last) && now.getTime() - last <= maxHours * 3_600_000;
+      const from = Math.max(Number.isFinite(last) ? last : -Infinity, Number.isFinite(started) && started <= now.getTime() ? started : -Infinity);
+      return now.getTime() - from <= maxHours * 3_600_000;
     });
   }).map((group) => group.label);
 }
 
-export function executionIsStale(jobs: JobRun[], now: Date): boolean {
-  return overdueJobGroups(jobs, now).length > 0;
+export function executionIsStale(jobs: JobRun[], now: Date, runningSince?: string | null): boolean {
+  return overdueJobGroups(jobs, now, runningSince).length > 0;
 }

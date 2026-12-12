@@ -30,4 +30,15 @@ describe('delivery recovery', () => {
     expect(overdueJobGroups(all.map((job) => job.jobname === 'fetch-quillmonitor-incidents-30min' ? { ...job, active: false } : job), now)).toEqual(['QuillMonitor incidents']);
     expect(overdueJobGroups(all.map((job) => job.jobname === 'fetch-web3-incidents-6hourly' ? run(job.jobname, '2026-10-24T06:30:00Z') : job), now)).toEqual(['Web3 incidents']);
   });
+  it('gives a job its full allowance after a restart, and no longer', () => {
+    const run = (jobname: string, last_run = now.toISOString()) => ({ jobname, active: true, last_run });
+    const afterOutage = [
+      run('fetch-rss-news-hourly'), run('send-newsletters-15'), run('fetch-quillmonitor-incidents-30min'),
+      run('send-critical-alerts-30min'), run('post-telegram-alerts-30min'), run('fetch-web3-incidents-6hourly', '2026-10-24T06:30:00Z'),
+    ];
+    expect(overdueJobGroups(afterOutage, now, '2026-12-12T10:03:21Z')).toEqual([]);
+    expect(overdueJobGroups(afterOutage, new Date('2026-12-12T23:30:00Z'), '2026-12-12T10:03:21Z')).toContain('Web3 incidents');
+    expect(overdueJobGroups(afterOutage.slice(0, 5), now, '2026-12-12T10:03:21Z')).toEqual(['Web3 incidents']);
+    expect(overdueJobGroups([], now, '2026-12-12T10:03:21Z')).toHaveLength(6);
+  });
 });

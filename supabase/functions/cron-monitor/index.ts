@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
     const dryRun = body.dryRun === true;
     const delivery = await checkDeliveryHealth(supabase, dryRun ? undefined : resendApiKey, requestingUserEmail);
-    const overdueGroups = overdueJobGroups(enrichedJobs, new Date());
+    const overdueGroups = overdueJobGroups(enrichedJobs, new Date(), delivery?.database_started_at);
     const staleExecution = overdueGroups.length > 0;
     const deliveryUnhealthy = !delivery || delivery.alerts.length > 0;
     const successRate = totalRuns > 0 ? ((totalRuns - failedRuns) / totalRuns * 100) : 0;
