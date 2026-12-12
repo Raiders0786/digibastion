@@ -53,8 +53,8 @@ const services: Service[] = [
     title: 'Vantage: domain security checks',
     status: 'Beta',
     summary:
-      'External trust evidence for the domains your users and partners rely on: DNS, email, TLS, web headers, infrastructure, frontend supply chain, phishing, breach, and Web3 trust paths.',
-    bullets: ['Public domain score', 'Private evidence and remediation workflow', 'Monitoring, history, and exports'],
+      'An outside check of the domains your users rely on: DNS, email, TLS, web headers, scripts, phishing lookalikes, breaches and Web3 links.',
+    bullets: ['Public domain score', 'Private workspace to track fixes', 'Monitoring, history, and exports'],
     available: true,
     external: true,
     to: VANTAGE_URL,

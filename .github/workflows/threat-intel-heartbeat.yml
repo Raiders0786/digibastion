@@ -1,0 +1,71 @@
+# Outside check that the backend is up and still collecting articles.
+# The in-app cron monitor runs inside the database, so it goes silent when the
+# database itself is stopped. This runs on GitHub and opens an issue instead.
+name: Threat intel heartbeat
+
+on:
+  schedule:
+    - cron: '40 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FEED_API: https://sdszjqltoheqhfkeprrd.supabase.co/rest/v1/news_articles?select=created_at&order=created_at.desc&limit=1
+      # Publishable key, the same one the public site ships to browsers.
+      PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkc3pqcWx0b2hlcWhma2VwcnJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNjk3MjUsImV4cCI6MjA4MDg0NTcyNX0.Zve0FNpRWwi64dFy188gvWdmCjDYUb5-KcNcyCryA-o
+      MAX_AGE_HOURS: '30'
+      ISSUE_TITLE: 'Threat intel heartbeat failed'
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the newest article
+        id: check
+        run: |
+          problem=""
+          body=""
+          for attempt in 1 2 3; do
+            body=$(curl -sS -m 30 --fail -H "apikey: $PUBLISHABLE_KEY" "$FEED_API") && break
+            body=""
+            sleep 20
+          done
+          if [ -z "$body" ]; then
+            problem="The backend did not answer after 3 tries. It may be stopped or paused."
+          else
+            newest=$(echo "$body" | jq -r '.[0].created_at // empty')
+            if [ -z "$newest" ]; then
+              problem="The backend answered but returned no article."
+            else
+              age_hours=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 3600 ))
+              echo "Newest article is ${age_hours}h old."
+              if [ "$age_hours" -gt "$MAX_AGE_HOURS" ]; then
+                problem="No new article for ${age_hours} hours (limit ${MAX_AGE_HOURS}). Collection has stopped."
+              fi
+            fi
+          fi
+          echo "problem=$problem" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the alert issue
+        if: steps.check.outputs.problem != ''
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq '.[0].number // empty')
+          text="${{ steps.check.outputs.problem }} Checked at $(date -u +%FT%TZ). Open Lovable, check the backend is running, then look at /admin/cron."
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$text"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$text"
+          fi
+          exit 1
+
+      - name: Close the alert issue once healthy
+        if: steps.check.outputs.problem == ''
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "Recovered at $(date -u +%FT%TZ)."
+          fi

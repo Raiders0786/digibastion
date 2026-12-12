@@ -37,23 +37,23 @@ const products = [
   {
     icon: BookOpenCheck,
     title: 'Improve your own setup',
-    description: 'Use practical checklists and the two-minute OpSec self-check to find the next change worth making.',
+    description: 'Use the checklists and the two-minute OpSec self-check to see what to fix first.',
     label: 'Take the self-check',
     href: '/quiz',
     external: false,
   },
   {
     icon: Radar,
-    title: 'Understand domain risk',
-    description: 'Vantage (beta) checks a domain\'s DNS, email, TLS, frontend, supply chain and Web3 trust signals in one place.',
+    title: 'Check your domain',
+    description: 'Vantage (beta) checks a domain\'s DNS, email, TLS, website scripts and Web3 links in one place.',
     label: 'Open Vantage',
     href: VANTAGE_URL,
     external: true,
   },
   {
     icon: ShieldCheck,
-    title: 'Bring in an experienced reviewer',
-    description: 'For higher-stakes work, Digibastion offers focused OpSec consulting and full-stack security reviews.',
+    title: 'Get an expert review',
+    description: 'When more is at stake, hire us for OpSec consulting or a full-stack security review.',
     label: 'View services',
     href: '/services',
     external: false,
@@ -63,19 +63,19 @@ const products = [
 const principles = [
   {
     title: 'Show the source',
-    description: 'Every threat report, recommendation and guide should point to its evidence, so you can check it yourself.',
+    description: 'Every report and guide links to its evidence, so you can check it yourself.',
   },
   {
-    title: 'Give a next action',
-    description: 'A score or warning is only useful when a person can understand the risk and decide what to do next.',
+    title: 'Say what to do next',
+    description: 'A score or warning should always come with a next step.',
   },
   {
-    title: 'Design for different stakes',
-    description: 'A first-time wallet user, a protocol engineer and a treasury operator need different depth, language and controls.',
+    title: 'Write for different readers',
+    description: 'A first-time wallet user and a treasury operator need different depth and different words.',
   },
   {
     title: 'Build in public',
-    description: 'The repository, roadmap and contribution process are public so gaps can be challenged and improvements can be shared.',
+    description: 'The code, roadmap and contribution guide are public, so anyone can spot a gap and fix it.',
   },
 ];
 
@@ -114,10 +114,10 @@ const About = () => (
           <Card className="p-6 sm:p-8 border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Why Digibastion exists</p>
             <p className="mt-4 text-xl sm:text-2xl font-semibold leading-9 text-foreground">
-              Security guidance is scattered. Alerts lack context. Scanner output rarely explains ownership or the next decision.
+              Security advice is scattered, alerts come without context, and scanners rarely say what to do next.
             </p>
             <p className="mt-4 leading-7 text-muted-foreground">
-              So we put the pieces in one place: plain explanations for individuals, evidence for teams, and a public repo where practitioners can fix what we got wrong.
+              So we put it in one place: plain explanations, sources you can check, and a public repo where anyone can fix what we got wrong.
             </p>
           </Card>
         </section>
@@ -125,8 +125,8 @@ const About = () => (
         <section aria-labelledby="what-we-build">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold text-primary">What is live</p>
-            <h2 id="what-we-build" className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight">One security practice, several useful entry points.</h2>
-            <p className="mt-4 text-muted-foreground leading-7">Choose the path that matches what you need today. You do not need an account to read the guidance or explore the public resources.</p>
+            <h2 id="what-we-build" className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight">Four ways to use Digibastion.</h2>
+            <p className="mt-4 text-muted-foreground leading-7">Pick what you need today. Nothing here needs an account.</p>
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -163,7 +163,7 @@ const About = () => (
             <p className="text-sm font-semibold text-primary">How we work</p>
             <h2 id="how-we-work" className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight">Useful beats impressive.</h2>
             <p className="mt-4 text-muted-foreground leading-7">
-              The best security product is the one people understand well enough to act on. These principles guide the platform, research and client work.
+              If people cannot act on it, it is not useful. These four rules shape everything we publish.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -184,7 +184,7 @@ const About = () => (
               </div>
               <h2 id="proof-and-participation" className="mt-5 text-2xl sm:text-3xl font-bold">Built in public, improved by practitioners.</h2>
               <p className="mt-4 text-muted-foreground leading-7">
-                Security researchers, writers, designers and engineers can propose corrections, add sources, improve a checklist or build a feature. One precise paragraph is as welcome as a large pull request.
+                Anyone can correct a mistake, add a source, improve a checklist or build a feature. A one-line fix is as welcome as a big pull request.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild>
@@ -197,21 +197,21 @@ const About = () => (
             </div>
             <div className="space-y-4">
               <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Public evidence</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Code</p>
                 <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold hover:text-primary">
                   Repository, issues and change history <ExternalLink className="h-4 w-4" />
                 </a>
               </Card>
               <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Independent support</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Funding</p>
                 <a href="https://blog.ethereum.org/2025/12/02/allocation-q3-25" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold hover:text-primary">
                   Ethereum Foundation ESP allocation <ExternalLink className="h-4 w-4" />
                 </a>
               </Card>
               <Card className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Higher-stakes work</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Services</p>
                 <Link to="/services" className="mt-2 inline-flex items-center gap-2 font-semibold hover:text-primary">
-                  Review services and current availability <ArrowRight className="h-4 w-4" />
+                  See services and availability <ArrowRight className="h-4 w-4" />
                 </Link>
               </Card>
             </div>
@@ -229,7 +229,7 @@ const About = () => (
         <section className="text-center max-w-3xl mx-auto">
           <HeartHandshake className="h-8 w-8 text-primary mx-auto" />
           <h2 className="mt-4 text-3xl font-bold">Tell us what would make this more useful.</h2>
-          <p className="mt-3 text-muted-foreground leading-7">Report a gap, propose a collaboration, or describe the security problem your team keeps solving by hand.</p>
+          <p className="mt-3 text-muted-foreground leading-7">Report a gap, suggest a collaboration, or tell us what your team is stuck on.</p>
           <Button asChild size="lg" className="mt-6"><Link to="/contact">Start a conversation</Link></Button>
         </section>
       </div>

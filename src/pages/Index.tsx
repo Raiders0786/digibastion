@@ -53,7 +53,7 @@ const audiencePaths = [
     icon: GraduationCap,
     eyebrow: 'I am getting started',
     title: 'Find your security gaps',
-    description: 'Take the two-minute OpSec self-check and get a practical starting point.',
+    description: 'Take the two-minute OpSec self-check and see what to fix first.',
     action: 'Take the self-check',
     href: '/quiz',
   },
@@ -61,15 +61,15 @@ const audiencePaths = [
     icon: Lock,
     eyebrow: 'I hold or use crypto',
     title: 'Harden wallets and accounts',
-    description: 'Work through clear checklists for wallets, authentication, devices, and DeFi.',
+    description: 'Step-by-step checklists for wallets, logins, devices and DeFi.',
     action: 'Open the checklists',
     href: '/#checklists',
   },
   {
     icon: Radar,
     eyebrow: 'I run a product or team',
-    title: 'See your external attack surface',
-    description: 'Use Vantage to review domain, DNS, email, TLS, frontend, and Web3 trust evidence.',
+    title: 'Check your domain security',
+    description: 'Vantage checks your DNS, email, TLS and website setup from the outside.',
     action: 'Explore Vantage',
     href: VANTAGE_URL,
     external: true,
@@ -78,7 +78,7 @@ const audiencePaths = [
     icon: Users,
     eyebrow: 'I need expert help',
     title: 'Work through the risk with us',
-    description: 'Get an OpSec or full-stack review with findings ranked by real-world impact.',
+    description: 'Book an OpSec or full-stack review. Findings come ranked by what matters most.',
     action: 'View services',
     href: '/services',
   },
@@ -131,7 +131,7 @@ const Index = () => {
         <Navbar />
         <div className="flex-grow flex flex-col items-center justify-center" aria-live="polite" aria-busy="true">
           <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden="true" />
-          <p className="mt-4 text-sm text-muted-foreground">Loading your security workspace…</p>
+          <p className="mt-4 text-sm text-muted-foreground">Loading…</p>
         </div>
       </div>
     );
@@ -176,27 +176,27 @@ const Index = () => {
                   </Button>
                 </div>
                 <p className="mt-5 text-xs leading-5 text-muted-foreground">
-                  No account needed for the checklists or the self-check. Source code on GitHub. Built for beginners, operators and security teams.
+                  Free, no account needed. Source code on GitHub.
                 </p>
               </div>
 
-              <div className="relative mx-auto w-full max-w-xl lg:max-w-none" aria-label="Digibastion security workspace overview">
+              <div className="relative mx-auto w-full max-w-xl lg:max-w-none" aria-label="What Digibastion includes">
                 <div className="rounded-3xl border border-border/70 bg-card/80 p-3 shadow-elevated backdrop-blur sm:p-5">
                   <div className="flex items-center justify-between border-b border-border/60 px-2 pb-4">
                     <div className="flex items-center gap-2">
                       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15"><Shield className="h-5 w-5 text-primary" /></div>
                       <div>
-                        <div className="text-sm font-semibold text-foreground">Your security workspace</div>
-                        <div className="text-[11px] text-muted-foreground">Learn · assess · monitor · improve</div>
+                        <div className="text-sm font-semibold text-foreground">What you get</div>
+                        <div className="text-[11px] text-muted-foreground">Free to use, no sign-up</div>
                       </div>
                     </div>
                     <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[10px] font-semibold text-success">Live</span>
                   </div>
                   <div className="grid gap-3 pt-4 sm:grid-cols-2">
                     {[
-                      { icon: Zap, label: 'OpSec self-check', detail: 'Personal next steps', value: 'Free' },
+                      { icon: Zap, label: 'OpSec self-check', detail: 'Two minutes', value: 'Free' },
                       { icon: CheckCircle2, label: 'Security checklists', detail: `${categories.length} focused areas`, value: 'Practical' },
-                      { icon: Bell, label: 'Threat Intel', detail: 'Sourced incident alerts', value: 'Free' },
+                      { icon: Bell, label: 'Threat Intel', detail: 'Hack and exploit alerts', value: 'Free' },
                       { icon: Radar, label: 'Vantage', detail: 'Domain security checks', value: 'Beta' },
                     ].map((item) => (
                       <div key={item.label} className="rounded-2xl border border-border/60 bg-background/70 p-4">
@@ -217,9 +217,9 @@ const Index = () => {
 
         <section id="start-here" className="section-container scroll-mt-24 py-16 sm:py-20">
           <div className="max-w-2xl">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Choose your path</p>
-            <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Start with the problem in front of you.</h2>
-            <p className="mt-4 leading-relaxed text-muted-foreground">You do not need to understand every security acronym. Pick the outcome you need and Digibastion will take you to the right tool.</p>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Start here</p>
+            <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">What do you need today?</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">Pick one. It takes you straight to the right tool.</p>
           </div>
           <div className="mt-9 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {audiencePaths.map((path) => {
@@ -269,9 +269,9 @@ const Index = () => {
                 <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
                   <Radar className="h-4 w-4" /> Vantage by Digibastion · Beta
                 </div>
-                <h2 className="mt-5 text-3xl font-bold leading-tight text-foreground sm:text-5xl">Your domain is part of your security boundary.</h2>
+                <h2 className="mt-5 text-3xl font-bold leading-tight text-foreground sm:text-4xl">Attackers go after your domain too.</h2>
                 <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">
-                  Vantage collects external trust evidence across DNS, email, TLS, web headers, infrastructure, JavaScript integrity, phishing, breaches, and Web3 trust paths. Start with a public score, then move findings into an owned remediation workflow.
+                  Vantage checks a domain from the outside: DNS, email, TLS, web headers, scripts, phishing lookalikes, breaches and Web3 links. Get a free public score, then track the fixes in a private workspace.
                 </p>
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <Button asChild size="lg" className="w-full gap-2 rounded-full sm:w-auto"><a href={VANTAGE_URL} target="_blank" rel="noopener noreferrer">Open Vantage <ExternalLink className="h-4 w-4" /></a></Button>
@@ -281,17 +281,17 @@ const Index = () => {
               <div className="rounded-3xl border border-border/70 bg-background p-5 shadow-card sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-5">
                   <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">External trust evidence</p>
-                    <p className="mt-1 text-lg font-semibold text-foreground">One view of what users trust</p>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">What Vantage checks</p>
+                    <p className="mt-1 text-lg font-semibold text-foreground">One report per domain</p>
                   </div>
                   <span className="rounded-lg border border-border bg-muted/40 px-3 py-1.5 font-mono text-xs text-primary">12 modules</span>
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {['DNS & ownership', 'Email controls', 'TLS & headers', 'Frontend supply chain', 'Phishing exposure', 'Web3 trust paths'].map((item) => (
+                  {['DNS & ownership', 'Email spoofing', 'TLS & headers', 'Frontend supply chain', 'Phishing lookalikes', 'Web3 links'].map((item) => (
                     <div key={item} className="rounded-xl border border-border/60 bg-muted/20 p-3 text-xs font-medium text-foreground"><Check className="mb-3 h-4 w-4 text-success" />{item}</div>
                   ))}
                 </div>
-                <p className="mt-5 text-xs leading-5 text-muted-foreground">Public scores support quick triage. Private workspaces add evidence, history, ownership, comments, exports, and monitoring.</p>
+                <p className="mt-5 text-xs leading-5 text-muted-foreground">The public score is free. Private workspaces add history, comments, exports and monitoring.</p>
               </div>
             </div>
           </div>
@@ -341,9 +341,9 @@ const Index = () => {
         <section className="border-y border-border/60 bg-muted/20">
           <div className="section-container py-16 sm:py-20">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Personal security workspace</p>
-              <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Build a plan that fits your real threat level.</h2>
-              <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">Choose the profile closest to your situation. Your score and checklist priorities update without requiring an account.</p>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your security score</p>
+              <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Pick your risk level.</h2>
+              <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">Choose the profile closest to you. Your score and checklists adjust to match.</p>
             </div>
             <div className="mt-9">
               <ThreatLevelSelector />
@@ -355,9 +355,9 @@ const Index = () => {
 
         <section id="checklists" className="section-container scroll-mt-24 py-16 sm:py-20">
           <div className="max-w-2xl">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Do the work</p>
-            <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Security checklists built for real life.</h2>
-            <p className="mt-4 leading-relaxed text-muted-foreground">Save progress locally as you improve wallets, accounts, devices, development workflows, and day-to-day operational security.</p>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Checklists</p>
+            <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Security checklists you can finish.</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">Wallets, accounts, devices, dev workflows and daily OpSec. Progress saves in your browser.</p>
           </div>
           {[
             { title: 'Start here', icon: Shield, ids: ['wallet', 'authentication', 'opsec'] },
@@ -380,8 +380,8 @@ const Index = () => {
             <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Built in public</p>
-                <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">What is live, and what we are improving.</h2>
-                <p className="mt-4 leading-relaxed text-muted-foreground">What you can use today, what we are working on, and where feedback would help most.</p>
+                <h2 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">What is live and what is next.</h2>
+                <p className="mt-4 leading-relaxed text-muted-foreground">Tell us what to build next.</p>
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
                   <Button asChild variant="outline" className="w-full gap-2 sm:w-auto lg:w-full xl:w-auto"><a href={GITHUB_ROADMAP_URL} target="_blank" rel="noopener noreferrer">Read the roadmap <ExternalLink className="h-4 w-4" /></a></Button>
                   <Button asChild variant="outline" className="w-full gap-2 sm:w-auto lg:w-full xl:w-auto"><a href={GITHUB_ISSUES_URL} target="_blank" rel="noopener noreferrer">Suggest an idea <MessageCircle className="h-4 w-4" /></a></Button>
@@ -407,10 +407,10 @@ const Index = () => {
                   {
                     status: 'Improving',
                     title: 'Active work',
-                    items: [...(NEWSLETTERS_LIVE ? [] : ['Daily brief email']), 'Vantage evidence and workflows', 'More incident sources', 'Checklist depth and freshness', 'Mobile and accessibility polish'],
+                    items: [...(NEWSLETTERS_LIVE ? [] : ['Daily brief email']), 'Vantage reports', 'More incident sources', 'Updated checklists', 'Mobile and accessibility fixes'],
                     color: 'text-primary border-primary/30 bg-primary/10',
                   },
-                  { status: 'Open', title: 'Help shape next', items: ['Community-requested guides', 'Contributor-led integrations', 'More actionable incident research', 'Tools people can use without setup'], color: 'text-warning border-warning/30 bg-warning/10' },
+                  { status: 'Open', title: 'Help shape next', items: ['Community-requested guides', 'Integrations from contributors', 'Deeper incident write-ups', 'Tools that need no setup'], color: 'text-warning border-warning/30 bg-warning/10' },
                 ].map((column) => (
                   <div key={column.title} className="rounded-2xl border border-border/60 bg-background p-5">
                     <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider ${column.color}`}>{column.status}</span>
@@ -427,9 +427,9 @@ const Index = () => {
           <div className="overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/15 via-card to-card p-6 sm:p-10 lg:p-12">
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
               <div className="max-w-2xl">
-                <div className="flex items-center gap-2 text-primary"><Sparkles className="h-5 w-5" /><span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em]">A public-good security project</span></div>
+                <div className="flex items-center gap-2 text-primary"><Sparkles className="h-5 w-5" /><span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em]">Open project</span></div>
                 <h2 className="mt-4 text-3xl font-bold text-foreground sm:text-4xl">Use it, question it, improve it.</h2>
-                <p className="mt-4 leading-relaxed text-muted-foreground">Report a missing threat, improve a checklist, propose a tool, or contribute code. Useful criticism and small fixes are just as welcome as large features.</p>
+                <p className="mt-4 leading-relaxed text-muted-foreground">Report a missing threat, fix a checklist, suggest a tool or send code. Small fixes are welcome.</p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
                 <Button asChild size="lg" className="w-full gap-2 rounded-full sm:w-auto"><a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer"><Github className="h-5 w-5" /> Contribute on GitHub</a></Button>
@@ -438,8 +438,8 @@ const Index = () => {
             </div>
             <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border/60 pt-8 sm:grid-cols-4">
               {[
-                { icon: Globe2, label: 'Source available' }, { icon: BookOpen, label: 'Practical education' },
-                { icon: Newspaper, label: 'Sourced incident tracking' }, { icon: Shield, label: 'Expert services' },
+                { icon: Globe2, label: 'Source available' }, { icon: BookOpen, label: 'Guides and checklists' },
+                { icon: Newspaper, label: 'Incident tracking' }, { icon: Shield, label: 'Expert services' },
               ].map((item) => <div key={item.label} className="flex items-center gap-2 text-xs font-medium text-muted-foreground sm:text-sm"><item.icon className="h-4 w-4 shrink-0 text-primary" /> {item.label}</div>)}
             </div>
           </div>

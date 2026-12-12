@@ -17,3 +17,4 @@
 - Never say an incident is verified by Digibastion, name the source on every incident, and keep "Powered by QuillMonitor" on QuillMonitor-only records; Digibastion relays what sources report and does not verify incidents itself, so readers must always see whose claim they are reading.
 - No personal email addresses in migrations, seeds, functions or docs, only role addresses on `@digibastion.com`; the repo is public.
 - Run `npm run seo:generate` after changing a route, guide or checklist; the sitemap, `llms.txt` and `llms-full.txt` are generated from the same data and a test fails when they drift.
+- `.github/workflows/threat-intel-heartbeat.yml` checks the backend and article freshness from outside and opens a GitHub issue; in-database monitoring goes silent when the database itself is stopped, so never rely on it alone.
