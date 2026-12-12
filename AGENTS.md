@@ -3,7 +3,7 @@
 - Newsletter dispatch recovers only missing current editions and overdue current-period sends through the existing idempotent ledger; this heals missed builds without replaying an email backlog or rewriting sent editions.
 - Daily editions record successful RSS coverage across their closed period; empty editions without confirmed coverage must not claim the day was quiet.
 - Cron monitor dry runs never send notifications; health messages name delivery failures separately from unavailable health data.
-- Cron health requires recent RSS and newsletter execution plus delivery freshness, not just successful observed requests; a stopped scheduler must never appear healthy.
+- Cron health requires recent execution of every collection, alert and delivery job listed in `REQUIRED_JOB_GROUPS` plus delivery freshness, not just successful observed requests; a stopped scheduler or a single dropped job must never appear healthy.
 - RSS publisher requests have bounded timeouts and concurrency and inserts ignore UID conflicts in batches; one stalled publisher cannot prevent other sources from being saved.
 
 - External threat-intelligence providers use isolated protected ingestion functions that normalize into `news_articles`; this preserves source independence and keeps credentials server-only.

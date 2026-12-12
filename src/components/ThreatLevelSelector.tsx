@@ -65,7 +65,7 @@ export const ThreatLevelSelector = () => {
 
       <h2 className="text-lg font-semibold mb-3">Select Threat Profile</h2>
       <p className="text-sm text-foreground-secondary mb-4">
-        Choose your security focus based on your specific needs and threat model
+        Choose the profile that fits how you use crypto
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">

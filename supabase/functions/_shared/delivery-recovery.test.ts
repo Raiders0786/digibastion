@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { executionIsStale, isDeliveryOverdue, recoveryWeeklyDate } from './delivery-recovery';
+import { executionIsStale, overdueJobGroups, isDeliveryOverdue, recoveryWeeklyDate } from './delivery-recovery';
 
 const now = new Date('2026-12-12T10:13:00Z');
 const zone = { kind: 'offset' as const, offsetMinutes: 0 };
@@ -18,9 +18,16 @@ describe('delivery recovery', () => {
     expect(executionIsStale([], now)).toBe(true);
     expect(executionIsStale([{ jobname: 'cron-monitor-hourly', active: true, last_run: now.toISOString() }], now)).toBe(true);
   });
-  it('requires recent RSS and newsletter execution independently', () => {
-    const rss = { jobname: 'fetch-rss-news-hourly', active: true, last_run: now.toISOString() };
-    expect(executionIsStale([rss], now)).toBe(true);
-    expect(executionIsStale([rss, { jobname: 'send-newsletters-15', active: true, last_run: now.toISOString() }], now)).toBe(false);
+  it('requires every collection, alert and delivery job to have run recently', () => {
+    const run = (jobname: string, last_run = now.toISOString()) => ({ jobname, active: true, last_run });
+    const all = [
+      run('fetch-rss-news-hourly'), run('send-newsletters-15'), run('fetch-quillmonitor-incidents-30min'),
+      run('send-critical-alerts-30min'), run('post-telegram-alerts-30min'), run('fetch-web3-incidents-6hourly', '2026-12-12T00:30:00Z'),
+    ];
+    expect(overdueJobGroups(all, now)).toEqual([]);
+    expect(executionIsStale(all, now)).toBe(false);
+    expect(overdueJobGroups(all.slice(0, 2), now)).toEqual(['QuillMonitor incidents', 'critical alert emails', 'Telegram alerts', 'Web3 incidents']);
+    expect(overdueJobGroups(all.map((job) => job.jobname === 'fetch-quillmonitor-incidents-30min' ? { ...job, active: false } : job), now)).toEqual(['QuillMonitor incidents']);
+    expect(overdueJobGroups(all.map((job) => job.jobname === 'fetch-web3-incidents-6hourly' ? run(job.jobname, '2026-10-24T06:30:00Z') : job), now)).toEqual(['Web3 incidents']);
   });
 });

@@ -122,7 +122,7 @@ const Contact = () => {
             <MessageSquare className="w-14 h-14 text-primary mx-auto mb-6" />
             <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">Start with the problem.</h1>
             <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto leading-8">
-              Tell us what you are protecting, what changed, and what decision you need to make. We will route the message to the right product, service or contribution path.
+              Tell us what you are protecting and what you need help with. We will get it to the right person.
             </p>
             <div className="flex justify-center gap-4 mb-8">
               <a

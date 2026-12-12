@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import { Resend } from 'npm:resend@4.0.0';
 import { alertIsDue, deliveryAlerts, type DeliveryAlert, type DeliveryHealth } from '../_shared/delivery-health.ts';
-import { executionIsStale } from '../_shared/delivery-recovery.ts';
+import { overdueJobGroups } from '../_shared/delivery-recovery.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -184,7 +184,8 @@ Deno.serve(async (req) => {
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
     const dryRun = body.dryRun === true;
     const delivery = await checkDeliveryHealth(supabase, dryRun ? undefined : resendApiKey, requestingUserEmail);
-    const staleExecution = executionIsStale(enrichedJobs, new Date());
+    const overdueGroups = overdueJobGroups(enrichedJobs, new Date());
+    const staleExecution = overdueGroups.length > 0;
     const deliveryUnhealthy = !delivery || delivery.alerts.length > 0;
     const successRate = totalRuns > 0 ? ((totalRuns - failedRuns) / totalRuns * 100) : 0;
     const successRateStr = successRate.toFixed(1);
@@ -192,7 +193,7 @@ Deno.serve(async (req) => {
     // Determine health status
     const healthStatus = staleExecution || deliveryUnhealthy ? 'critical' : failedRuns === 0 && timeoutCount === 0 ? 'healthy' :
                         failedRuns > 5 || timeoutCount > 10 ? 'critical' : 'warning';
-    const healthMessage = staleExecution ? 'RSS or newsletter scheduled execution is missing or overdue' : !delivery ? 'Delivery health could not be read; check function permissions and logs' : delivery.alerts.length > 0 ? delivery.alerts.map((alert) => alert.summary).join(' ') : failedRuns === 0 && timeoutCount === 0
+    const healthMessage = staleExecution ? `Scheduled jobs missing or overdue: ${overdueGroups.join(', ')}` : !delivery ? 'Delivery health could not be read; check function permissions and logs' : delivery.alerts.length > 0 ? delivery.alerts.map((alert) => alert.summary).join(' ') : failedRuns === 0 && timeoutCount === 0
       ? 'All cron jobs running normally' 
       : `${failedRuns} failed runs, ${timeoutCount} timeouts in last 24h`;
 

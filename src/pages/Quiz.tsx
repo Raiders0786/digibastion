@@ -136,7 +136,7 @@ const Quiz = () => {
                 Which Crypto Character Are You?
               </h2>
               <p className="text-muted-foreground">
-                The character rank makes the result memorable; the category breakdown is the part to act on.
+                The rank is for fun. The category breakdown is the part to act on.
               </p>
             </div>
 
@@ -168,7 +168,7 @@ const Quiz = () => {
                 Ready for a quick security check?
               </h2>
               <p className="text-muted-foreground mb-6">
-                Treat the result as a conversation starter, not a guarantee of safety. Security depends on your assets, adversaries and operating environment.
+                The result is a starting point, not a guarantee. Your real risk depends on what you hold and who might target you.
               </p>
               <Button 
                 onClick={() => setIsQuizOpen(true)}

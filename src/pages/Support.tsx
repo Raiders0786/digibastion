@@ -15,7 +15,7 @@ const contributionPaths = [
   {
     icon: BookOpen,
     title: 'Correct or improve guidance',
-    description: 'Add a source, simplify a checklist item, or flag advice that no longer reflects how an attack works.',
+    description: 'Add a source, simplify a checklist item, or flag advice that is out of date.',
     label: 'Read the contribution guide',
     href: 'https://github.com/Raiders0786/digibastion/blob/main/CONTRIBUTING.md',
   },
@@ -29,7 +29,7 @@ const contributionPaths = [
   {
     icon: MessageSquareText,
     title: 'Bring a user problem',
-    description: 'Tell us where a wallet user, operator, founder or security team still has to stitch tools together by hand.',
+    description: 'Tell us where you still have to piece tools together by hand.',
     label: 'Propose an idea',
     href: '/contact',
   },
@@ -47,7 +47,7 @@ const Support = () => (
           <p className="text-sm font-semibold text-primary">Keep useful security work moving</p>
           <h1 className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight">Support can be time, evidence, reach or funding.</h1>
           <p className="mt-5 text-lg leading-8 text-muted-foreground">
-            Digibastion maintains public security guidance and threat intelligence while building Vantage and delivering deeper security work. Choose the contribution that fits you.
+            Digibastion keeps its guides and threat intel free. Here is how you can help keep it that way.
           </p>
         </section>
 
@@ -86,7 +86,7 @@ const Support = () => (
             </div>
             <h2 id="funding-options" className="mt-5 text-2xl font-bold">Fund public resources</h2>
             <p className="mt-3 text-muted-foreground leading-7">
-              Contributions help cover hosting, data services, research time and maintenance for resources that remain publicly accessible. This is not an investment or purchase of influence over findings.
+              Donations pay for hosting, data, research time and upkeep. Everything stays free to read. A donation is not an investment and does not buy influence over what we publish.
             </p>
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <Button asChild>
@@ -108,7 +108,7 @@ const Support = () => (
             </div>
             <h2 className="mt-5 text-2xl font-bold">Fund the work by hiring the team</h2>
             <p className="mt-3 text-muted-foreground leading-7">
-              Paid OpSec consulting and full-stack reviews support focused client outcomes and help sustain the broader project. Scope and availability are discussed before any engagement.
+              Paid OpSec consulting and full-stack reviews help fund the free project. We agree scope and timing before any work starts.
             </p>
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <Button asChild><Link to="/services">Review services <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
@@ -125,7 +125,7 @@ const Support = () => (
             <div>
               <h2 className="text-xl font-semibold">Interested in sponsoring infrastructure or a research series?</h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                We will label sponsorship clearly and keep editorial conclusions independent. Tell us the audience, problem and constraints—not the answer you want published.
+                Sponsored work is always labelled, and our conclusions stay our own. Tell us the audience and the problem, not the answer you want published.
               </p>
             </div>
             <Button asChild variant="outline"><Link to="/contact">Contact the team</Link></Button>
