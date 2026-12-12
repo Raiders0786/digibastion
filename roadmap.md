@@ -1,5 +1,9 @@
 # Current tasks
 
+- [x] Recover RSS (1,850 articles), deploy missed-edition recovery and truthful health checks, verify 12 sends and 467 passing shared tests.
+- [ ] Verify the remaining two daily sends at their existing 14:00 and 16:00 UTC times; blocked until those times arrive.
+- [ ] Verify continuous scheduled execution across Cloud inactivity; October 24 to December 12 execution gap is confirmed, but the lifecycle cause and prevention setting are not exposed by available tools.
+
 - [x] Complete Phase 3 release checklist: preflight, five exact migrations, 19 deployments, flags, A1–A9 and published W1–W2 passed. Newsletters remain gated; user-only email/webhook and launch checks are not run. Telegram settings unchanged.
 
 - [x] Fix Meter matching conservatively and verify regression safeguards.

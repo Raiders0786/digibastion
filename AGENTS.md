@@ -1,5 +1,9 @@
 # Project Architecture Rules
 
+- Newsletter dispatch recovers only missing current editions and overdue current-period sends through the existing idempotent ledger; this heals missed builds without replaying an email backlog or rewriting sent editions.
+- Cron health requires recent RSS and newsletter execution plus delivery freshness, not just successful observed requests; a stopped scheduler must never appear healthy.
+- RSS publisher requests have bounded timeouts and concurrency and inserts ignore UID conflicts in batches; one stalled publisher cannot prevent other sources from being saved.
+
 - External threat-intelligence providers use isolated protected ingestion functions that normalize into `news_articles`; this preserves source independence and keeps credentials server-only.
 - Provider-specific incident fields live in `news_articles.metadata`; this keeps the public feed schema stable while supporting rich source-aware UI and emails.
 - Ingestion functions record sanitized aggregate outcomes in `threat_intel_ingestion_runs`; this provides private operational health without storing provider payloads or credentials.

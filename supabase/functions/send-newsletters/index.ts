@@ -25,13 +25,13 @@ import {
   recentlyNotified,
   resolveZone,
   weeklyDayOf,
-  weeklyIssueDateFor,
   type Zone,
 } from '../_shared/send-window.ts';
 import type { DeliveryPreferences } from '../_shared/subscription-delivery.ts';
 import { isWeeklyPublicContent, personalizeWeekly } from '../_shared/weekly-render.ts';
 import type { WeeklyIssueContent } from '../_shared/newsletter-content.ts';
 import { SITE_URL } from '../_shared/site-urls.ts';
+import { isDeliveryOverdue, recoveryWeeklyDate } from '../_shared/delivery-recovery.ts';
 
 // Daily briefs and weekly deep-dives, sent at each subscriber's local hour.
 // Cron calls this four times an hour (:00, :15, :30, :45). Nothing goes to
@@ -275,12 +275,14 @@ function planTasks(subscribers: Subscriber[], issues: Map<string, Issue>, existi
     // Someone who got a digest in the last 12 hours (the legacy one, on cut-over day) waits for tomorrow.
     if (sub.wants_daily && !recentlyNotified(sub.last_notified_at, now)) wanted.push({ kind: 'daily', issueDate: dailyIssueDateFor(now, zone) });
     // The weekly goes out on the subscriber's weekly day (Monday when unset).
-    if (sub.wants_weekly) wanted.push({ kind: 'weekly', issueDate: weeklyIssueDateFor(now, zone, weeklyDayOf(sub.preferred_day)) });
+    if (sub.wants_weekly) wanted.push({ kind: 'weekly', issueDate: recoveryWeeklyDate(now, zone, weeklyDayOf(sub.preferred_day), sub.last_notified_at) });
     for (const { kind, issueDate } of wanted) {
       if (!issueDate) continue;
       const issue = issues.get(`${kind}/${issueDate}`);
       if (!issue) continue;
-      if (!isNewsletterDue({ now, zone, preferredHour, issueDate, sendDate: localDate, issueReadyAt: new Date(issue.generated_at) })) continue;
+      const normallyDue = isNewsletterDue({ now, zone, preferredHour, issueDate, sendDate: localDate, issueReadyAt: new Date(issue.generated_at) });
+      const catchupDue = isDeliveryOverdue(sub.last_notified_at, kind, now) && localClock(now, zone).minutes >= preferredHour * 60 && Date.parse(issue.generated_at) <= now.getTime();
+      if (!normallyDue && !catchupDue) continue;
       const send = existing.get(`${sub.id}/${kind}/${issue.id}`) ?? null;
       if (send && planEmailClaim(send, kind, now) === 'skip') continue;
       tasks.push({ sub, kind, issue });
@@ -650,9 +652,35 @@ Deno.serve(async (req) => {
   let subscriberCount = 0;
   let issueCount = 0;
   try {
-    const issues = await loadIssues(db, now);
+    let issues = await loadIssues(db, now);
+    const subscribers = await loadSubscribers(db);
+    // The midnight/weekly build may have been missed while Cloud was unavailable.
+    // Build only missing current editions; never rewrite a sent issue or replay a backlog.
+    if (!dryRun) {
+      const missing = new Map<string, { kind: Kind; date: string }>();
+      for (const sub of subscribers) {
+        const zone = zoneOf(sub);
+        const dates: { kind: Kind; date: string | null }[] = [
+          { kind: 'daily', date: sub.wants_daily ? dailyIssueDateFor(now, zone) : null },
+          { kind: 'weekly', date: sub.wants_weekly ? recoveryWeeklyDate(now, zone, weeklyDayOf(sub.preferred_day), sub.last_notified_at) : null },
+        ];
+        for (const entry of dates) {
+          if (entry.date && entry.date <= utcDate(now.getTime()) && !issues.has(`${entry.kind}/${entry.date}`)) missing.set(`${entry.kind}/${entry.date}`, { kind: entry.kind, date: entry.date });
+        }
+      }
+      const credential = Deno.env.get('CRON_SECRET') || serviceKey;
+      await Promise.all([...missing.values()].slice(0, 4).map(async ({ kind, date }) => {
+        const response = await fetch(`${supabaseUrl}/functions/v1/build-${kind}-newsletter`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(kind === 'daily' ? { issueDate: date, source: 'cron' } : { weekStart: utcDate(Date.parse(`${date}T00:00:00Z`) - 7 * DAY_MS), source: 'cron' }),
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!response.ok) throw new Error(`Missing ${kind} edition recovery failed (HTTP ${response.status})`);
+      }));
+      if (missing.size > 0) issues = await loadIssues(db, now);
+    }
     issueCount = issues.size;
-    const subscribers = issues.size > 0 ? await loadSubscribers(db) : [];
     subscriberCount = subscribers.length;
     const existing = await loadExistingSends(db, [...new Set([...issues.values()].map((issue) => issue.id))]);
     const tasks = planTasks(subscribers, issues, existing, now);
@@ -708,7 +736,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const failed = counters.daily.failed + counters.weekly.failed;
+    const failed = counters.daily.failed + counters.weekly.failed + counters.daily.unknown + counters.weekly.unknown + counters.daily.unrenderable + counters.weekly.unrenderable;
     const sent = counters.daily.sent + counters.weekly.sent;
     const summary = { issues: issueCount, subscriptions: subscriberCount, daily: counters.daily, weekly: counters.weekly };
     await recordIngestionRun(db, {
@@ -723,7 +751,7 @@ Deno.serve(async (req) => {
       ...(failed > 0 ? { error_summary: `${failed} send(s) failed` } : {}),
       metadata: { function: 'send-newsletters', source, ...summary },
     });
-    return json({ success: true, ...summary });
+    return json({ success: failed === 0, ...summary }, failed > 0 ? 502 : 200);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('[send-newsletters] Fatal error:', message);

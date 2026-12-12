@@ -13,6 +13,7 @@ import {
   type RssIngestionRequest,
 } from './reclassification.ts';
 import { truncateAtWord } from '../_shared/summary-text.ts';
+import { fetchFeedXml, forEachConcurrent } from '../_shared/rss-fetch.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -367,24 +368,11 @@ serve(async (req) => {
     const errors: string[] = [];
     let classificationRejected = 0;
 
-    for (const feed of feeds) {
+    await forEachConcurrent(feeds, 3, async (feed) => {
       try {
         console.log(`[fetch-rss-news] Fetching: ${feed.name} (${feed.url})`);
 
-        const response = await fetch(feed.url, {
-          headers: {
-            'User-Agent': 'DigibastonBot/1.0 (+https://www.digibastion.com)',
-            'Accept': 'application/rss+xml, application/xml, text/xml, application/atom+xml, */*'
-          }
-        });
-
-        if (!response.ok) {
-          console.error(`[fetch-rss-news] Failed to fetch ${feed.name}: ${response.status}`);
-          errors.push(`${feed.name}: HTTP ${response.status}`);
-          continue;
-        }
-
-        const xml = await response.text();
+        const xml = await fetchFeedXml(feed.url);
         const items = parseRSSFeed(xml);
 
         console.log(`[fetch-rss-news] Parsed ${items.length} items from ${feed.name}`);
@@ -455,7 +443,7 @@ serve(async (req) => {
         console.error(`[fetch-rss-news] Error processing ${feed.name}:`, e);
         errors.push(`${feed.name}: ${e instanceof Error ? e.message : 'Unknown feed error'}`);
       }
-    }
+    });
 
     console.log(`[fetch-rss-news] Total relevant articles found: ${allArticles.length}`);
 
@@ -464,31 +452,18 @@ serve(async (req) => {
     let duplicateCount = 0;
     let writeErrorCount = 0;
 
-    for (const article of allArticles) {
-      const { data: existing } = await supabase
-        .from('news_articles')
-        .select('id')
-        .eq('uid', article.uid)
-        .maybeSingle();
-
-      if (existing) {
-        duplicateCount++;
-        continue;
-      }
-
-      const { error: insertError } = await supabase
-        .from('news_articles')
-        .insert(article);
-
+    const uniqueArticles = [...new Map(allArticles.map((article) => [article.uid, article])).values()];
+    duplicateCount = allArticles.length - uniqueArticles.length;
+    for (let offset = 0; offset < uniqueArticles.length; offset += 100) {
+      const batch = uniqueArticles.slice(offset, offset + 100);
+      const { data: inserted, error: insertError } = await supabase.from('news_articles')
+        .upsert(batch, { onConflict: 'uid', ignoreDuplicates: true }).select('uid');
       if (insertError) {
-        if (insertError.code === '23505') {
-          duplicateCount++;
-        } else {
-          console.error('[fetch-rss-news] Insert error:', insertError);
-          writeErrorCount++;
-        }
+        console.error('[fetch-rss-news] Batch insert failed:', insertError.code);
+        writeErrorCount += batch.length;
       } else {
-        insertedCount++;
+        insertedCount += inserted?.length ?? 0;
+        duplicateCount += batch.length - (inserted?.length ?? 0);
       }
     }
 
@@ -535,7 +510,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        success: feeds.length > 0 && errors.length < feeds.length,
+        success: feeds.length > 0 && errors.length < feeds.length && writeErrorCount === 0,
         partial: errors.length > 0 || writeErrorCount > 0,
         message: `Processed ${feeds.length} feeds`,
         articlesFound: allArticles.length,

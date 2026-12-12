@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import { Resend } from 'npm:resend@4.0.0';
 import { alertIsDue, deliveryAlerts, type DeliveryAlert, type DeliveryHealth } from '../_shared/delivery-health.ts';
+import { executionIsStale } from '../_shared/delivery-recovery.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -180,13 +181,16 @@ Deno.serve(async (req) => {
     const failedRuns = result.failed_runs || 0;
     const timeoutCount = result.timeout_errors || 0;
     const failedRequests = result.http_errors || 0;
-    const successRate = totalRuns > 0 ? ((totalRuns - failedRuns) / totalRuns * 100) : 100;
+    const delivery = await checkDeliveryHealth(supabase, resendApiKey, requestingUserEmail);
+    const staleExecution = executionIsStale(enrichedJobs, new Date());
+    const deliveryUnhealthy = !delivery || delivery.alerts.length > 0;
+    const successRate = totalRuns > 0 ? ((totalRuns - failedRuns) / totalRuns * 100) : 0;
     const successRateStr = successRate.toFixed(1);
 
     // Determine health status
-    const healthStatus = failedRuns === 0 && timeoutCount === 0 ? 'healthy' : 
+    const healthStatus = staleExecution || deliveryUnhealthy ? 'critical' : failedRuns === 0 && timeoutCount === 0 ? 'healthy' :
                         failedRuns > 5 || timeoutCount > 10 ? 'critical' : 'warning';
-    const healthMessage = failedRuns === 0 && timeoutCount === 0 
+    const healthMessage = staleExecution ? 'RSS or newsletter scheduled execution is missing or overdue' : deliveryUnhealthy ? 'Delivery health is unavailable or reports overdue delivery' : failedRuns === 0 && timeoutCount === 0
       ? 'All cron jobs running normally' 
       : `${failedRuns} failed runs, ${timeoutCount} timeouts in last 24h`;
 
@@ -273,8 +277,6 @@ Deno.serve(async (req) => {
         }
       }
     }
-
-    const delivery = await checkDeliveryHealth(supabase, resendApiKey, requestingUserEmail);
 
     // Get 7-day health history for chart
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
