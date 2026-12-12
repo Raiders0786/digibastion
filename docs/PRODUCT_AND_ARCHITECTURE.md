@@ -67,7 +67,7 @@ QuillMonitor incidents are included and shown as unconfirmed.
 `summarize-article` runs at 00:45, 06:45, 12:45 and 18:45. Each run summarizes
 up to 20 records not yet processed, plus up to five Web3 incidents from the last
 14 days that still have no summary, with the model
-`google/gemini-2.5-flash-lite`.
+`google/gemini-3.1-flash-lite`.
 These summaries are labelled "AI summary" on cards and in Telegram posts, so a
 reader can tell them apart from the source's own text.
 
@@ -217,7 +217,7 @@ Follow-up emails go out for retractions and upgrades to critical.
   `newsletter_issues`.
 - `build-weekly-newsletter` runs at 00:10 on Mondays. It builds the weekly
   report from the week's incidents. With `WEEKLY_AI_ENABLED`, an AI pass writes
-  the narrative (model `WEEKLY_AI_MODEL`, default `google/gemini-2.5-pro`), and
+  the narrative (model `WEEKLY_AI_MODEL`, default `google/gemini-3.8-flash`), and
   a validator rejects any name, number or claim that is not in the data.
   Without it, a template is used.
 - The weekly report is public at `/threat-intel/weekly/<YYYY-MM-DD>` (the

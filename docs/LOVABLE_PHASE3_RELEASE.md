@@ -113,7 +113,7 @@ needs no redeploy: its only change is a type in `ingestion-health.ts`.
 ## Stage 4: flags
 
 Set `WEEKLY_AI_ENABLED` to `false`. It is a kill switch, not a secret value.
-Leave `WEEKLY_AI_MODEL` unset (the default is `google/gemini-2.5-pro`). Leave
+Leave `WEEKLY_AI_MODEL` unset (the default is `google/gemini-3.8-flash`). Leave
 `NEWSLETTER_POSTAL_ADDRESS` unset.
 
 ## Stage 5: read-only checks

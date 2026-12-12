@@ -93,9 +93,9 @@ describe('parseWeeklyModelOutput', () => {
 
 describe('resolveWeeklyModel', () => {
   it('uses an allowed override and falls back to the default', () => {
-    expect(DEFAULT_WEEKLY_MODEL).toBe('google/gemini-2.5-pro');
+    expect(DEFAULT_WEEKLY_MODEL).toBe('google/gemini-3.8-flash');
     expect(ALLOWED_WEEKLY_MODELS).toContain(DEFAULT_WEEKLY_MODEL);
-    expect(resolveWeeklyModel('google/gemini-2.5-flash')).toBe('google/gemini-2.5-flash');
+    expect(resolveWeeklyModel('google/gemini-3.8-flash')).toBe('google/gemini-3.8-flash');
     expect(resolveWeeklyModel(' evil/model ')).toBe(DEFAULT_WEEKLY_MODEL);
     expect(resolveWeeklyModel(undefined)).toBe(DEFAULT_WEEKLY_MODEL);
   });

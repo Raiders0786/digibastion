@@ -16,6 +16,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { MetaTags } from '@/components/MetaTags';
 import { PullToRefresh } from '@/components/mobile/PullToRefresh';
+import { useAutoRefresh } from '@/hooks/useAutoRefresh';
 import { SwipeableTabs } from '@/components/mobile/SwipeableTabs';
 import { NewsListSkeleton, StatsSkeleton } from '@/components/news/NewsCardSkeleton';
 import { Button } from '@/components/ui/button';
@@ -217,6 +218,7 @@ const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null)
     isLoading, 
     error,
     refetch,
+    refetchQuietly,
     refreshFromRSS,
     refreshWeb3Incidents,
     summarizeArticles,
@@ -451,6 +453,9 @@ const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null)
     else next.set('tab', selectedTab);
     navigate(`/threat-intel${next.size > 0 ? `?${next.toString()}` : ''}`);
   };
+
+  // Fallback for when the live connection is down: reload every 5 minutes and on return to the tab.
+  useAutoRefresh(() => Promise.all([refetchQuietly(), refetchAlerts()]), { enabled: !selectedArticle });
 
   // Handle new articles from realtime
   const handleNewRealtimeArticle = useCallback(() => {

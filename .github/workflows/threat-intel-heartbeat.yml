@@ -18,8 +18,9 @@ jobs:
     env:
       FEED_API: https://sdszjqltoheqhfkeprrd.supabase.co/rest/v1/news_articles?select=created_at&order=created_at.desc&limit=1
       # Publishable key, the same one the public site ships to browsers.
-      PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkc3pqcWx0b2hlcWhma2VwcnJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNjk3MjUsImV4cCI6MjA4MDg0NTcyNX0.Zve0FNpRWwi64dFy188gvWdmCjDYUb5-KcNcyCryA-o
+      PUBLISHABLE_KEY: sb_publishable_sTrgrxF_QbXkhWpXx8rFIQ_xDCW-g8n
       MAX_AGE_HOURS: '30'
+      SITE_URL: https://www.digibastion.com/threat-intel
       ISSUE_TITLE: 'Threat intel heartbeat failed'
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -46,6 +47,17 @@ jobs:
               if [ "$age_hours" -gt "$MAX_AGE_HOURS" ]; then
                 problem="No new article for ${age_hours} hours (limit ${MAX_AGE_HOURS}). Collection has stopped."
               fi
+            fi
+          fi
+          if [ -z "$problem" ]; then
+            site_status=""
+            for attempt in 1 2 3; do
+              site_status=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' -L "$SITE_URL" || true)
+              [ "$site_status" = "200" ] && break
+              sleep 20
+            done
+            if [ "$site_status" != "200" ]; then
+              problem="The live site answered ${site_status:-nothing} instead of 200."
             fi
           fi
           echo "problem=$problem" >> "$GITHUB_OUTPUT"

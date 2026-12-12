@@ -6,18 +6,17 @@ import type { NewsletterItem, WeeklyTotals } from './newsletter-content.ts';
 import { itemPlaceholderValues, trendsPlaceholderValues, vulnerabilityPlaceholderValues, WEEKLY_MAX_LENGTH } from './weekly-templates.ts';
 import { WEEKLY_PLACEHOLDERS } from './weekly-validator.ts';
 
-export const DEFAULT_WEEKLY_MODEL = 'google/gemini-2.5-pro';
+export const DEFAULT_WEEKLY_MODEL = 'google/gemini-3.8-flash';
 /**
  * Gateway model ids the weekly may use (WEEKLY_AI_MODEL). Checked against the
  * ids this project already calls; confirm the list in Lovable before adding
  * one, because an unknown id fails every run and falls back to templates.
  */
 export const ALLOWED_WEEKLY_MODELS: readonly string[] = [
-  'google/gemini-2.5-pro',
-  'google/gemini-2.5-flash',
-  'google/gemini-3-pro-preview',
-  'openai/gpt-5',
-  'openai/gpt-5-mini',
+  'google/gemini-3.8-flash',
+  'google/gemini-3.1-pro-preview',
+  'openai/gpt-6-sol',
+  'openai/gpt-6-luna',
 ];
 export const AI_GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 export const WEEKLY_AI_TIMEOUT_MS = 60_000;

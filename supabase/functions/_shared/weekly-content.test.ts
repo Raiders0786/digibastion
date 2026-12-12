@@ -50,7 +50,7 @@ describe('assembleWeeklyContent', () => {
       ...base,
       modelOutput,
       aiEnabled: true,
-      model: 'google/gemini-2.5-pro',
+      model: 'google/gemini-3.8-flash',
       prompt: { system: 's', user: 'u' },
       rawOutput: JSON.stringify(modelOutput),
       error: null,
@@ -67,11 +67,11 @@ describe('assembleWeeklyContent', () => {
     expect(byId.get('top:a:action')?.reasons).toContain('currency');
     expect(byId.get('top:b:what')?.reasons).toContain('missing_unconfirmed_wording');
     expect(byId.get('vulnerabilities')?.reasons).toContain('url');
-    expect(content.archive).toMatchObject({ aiEnabled: true, model: 'google/gemini-2.5-pro', rawOutput: JSON.stringify(modelOutput), error: null });
+    expect(content.archive).toMatchObject({ aiEnabled: true, model: 'google/gemini-3.8-flash', rawOutput: JSON.stringify(modelOutput), error: null });
   });
 
   it('falls back everywhere when the model call failed', () => {
-    const content = assembleWeeklyContent({ ...base, modelOutput: null, aiEnabled: true, model: 'google/gemini-2.5-pro', prompt: { system: 's', user: 'u' }, rawOutput: null, error: 'ai_rate_limited' });
+    const content = assembleWeeklyContent({ ...base, modelOutput: null, aiEnabled: true, model: 'google/gemini-3.8-flash', prompt: { system: 's', user: 'u' }, rawOutput: null, error: 'ai_rate_limited' });
     expect(content.archive.error).toBe('ai_rate_limited');
     expect(content.archive.validation.every((entry) => entry.reasons[0] === 'no_model_output')).toBe(true);
     expect(content.top.every((entry) => entry.what.origin === 'template' && entry.action.origin === 'template')).toBe(true);

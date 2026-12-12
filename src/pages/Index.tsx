@@ -22,6 +22,7 @@ import { SecurityPresets } from '@/components/SecurityPresets';
 import { SecurityScore } from '@/components/SecurityScore';
 import { ThreatLevelSelector } from '@/components/ThreatLevelSelector';
 import { useSecurityState } from '@/hooks/useSecurityState';
+import { useAutoRefresh } from '@/hooks/useAutoRefresh';
 import { supabase } from '@/integrations/supabase/client';
 import { CLASSIFICATION_RELEVANCE_POSTGREST_FILTER } from '@/utils/newsIncident';
 import espLogo from '@/assets/esp-logo-white.svg';
@@ -89,6 +90,7 @@ const Index = () => {
   const location = useLocation();
   const [recentAlerts, setRecentAlerts] = useState<RecentAlert[]>([]);
   const [alertsLoaded, setAlertsLoaded] = useState(false);
+  const [alertsRefresh, setAlertsRefresh] = useState(0);
 
   useEffect(() => {
     const fetchAlerts = async () => {
@@ -104,7 +106,8 @@ const Index = () => {
       setAlertsLoaded(true);
     };
     void fetchAlerts();
-  }, []);
+  }, [alertsRefresh]);
+  useAutoRefresh(() => setAlertsRefresh((count) => count + 1));
 
   useEffect(() => {
     const targetId = location.state?.scrollTo ?? location.hash.replace(/^#/, '');

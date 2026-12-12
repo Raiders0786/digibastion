@@ -78,6 +78,8 @@ interface UseNewsArticlesResult {
   isLoading: boolean;
   error: Error | null;
   refetch: () => Promise<void>;
+  /** Same reload without the loading state, for background refreshes. */
+  refetchQuietly: () => Promise<void>;
   refreshFromRSS: () => Promise<void>;
   refreshWeb3Incidents: () => Promise<void>;
   summarizeArticles: () => Promise<void>;
@@ -277,7 +279,7 @@ export function useNewsArticles(options: UseNewsArticlesOptions = {}): UseNewsAr
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loadArticles = useCallback(async (forceStats: boolean) => {
+  const loadArticles = useCallback(async (forceStats: boolean, quiet = false) => {
     const requestId = ++latestRequest.current;
     // A slower response for an older filter set must not overwrite a newer one.
     const isCurrent = () => requestId === latestRequest.current;
@@ -361,7 +363,7 @@ export function useNewsArticles(options: UseNewsArticlesOptions = {}): UseNewsAr
     };
 
     try {
-      setIsLoading(true);
+      if (!quiet) setIsLoading(true);
       setError(null);
 
       let rows: unknown[] | null = null;
@@ -495,6 +497,16 @@ export function useNewsArticles(options: UseNewsArticlesOptions = {}): UseNewsAr
   }, [filters]);
 
   const fetchArticles = useCallback(() => loadArticles(true), [loadArticles]);
+  const refetchQuietly = useCallback(() => loadArticles(true, true), [loadArticles]);
+
+  /** Turns a failed function call into a sentence an admin can act on. */
+  const describeRefreshError = (err: unknown, fallback: string): string => {
+    const status = (err as { context?: { status?: number } } | null)?.context?.status;
+    if (status === 401 || status === 403) return 'Your admin session has expired. Sign in again, then retry.';
+    if (status === 504 || status === 546) return 'The source took too long to answer. The scheduled run will retry within the hour.';
+    if (typeof status === 'number') return `${fallback} (error ${status}). Check Admin Health for details.`;
+    return err instanceof Error && err.message ? err.message : fallback;
+  };
 
   const refreshFromRSS = useCallback(async () => {
     try {
@@ -519,7 +531,7 @@ export function useNewsArticles(options: UseNewsArticlesOptions = {}): UseNewsAr
       console.error('Error refreshing from RSS:', err);
       toast({
         title: 'Refresh Failed',
-        description: err instanceof Error ? err.message : 'Failed to refresh news feed',
+        description: describeRefreshError(err, 'Failed to refresh news feed'),
         variant: 'destructive',
       });
     } finally {
@@ -536,7 +548,10 @@ export function useNewsArticles(options: UseNewsArticlesOptions = {}): UseNewsAr
         supabase.functions.invoke('fetch-quillmonitor-incidents'),
       ]);
       const outcomes = [collector, partner].map((result) => result.status === 'fulfilled' && !result.value.error && result.value.data?.success);
-      if (!outcomes.some(Boolean)) throw new Error('Both Web3 incident sources failed');
+      if (!outcomes.some(Boolean)) {
+        const firstError = [collector, partner].map((result) => result.status === 'fulfilled' ? result.value.error : result.reason).find(Boolean);
+        throw new Error(describeRefreshError(firstError, 'Both Web3 incident sources failed'));
+      }
       toast({ title: 'Web3 Incidents Updated', description: outcomes.every(Boolean) ? 'All incident sources refreshed.' : 'One source refreshed; one needs attention in Admin Health.' });
       await fetchArticles();
     } catch (err) {
@@ -602,6 +617,7 @@ export function useNewsArticles(options: UseNewsArticlesOptions = {}): UseNewsAr
     isLoading,
     error,
     refetch: fetchArticles,
+    refetchQuietly,
     refreshFromRSS,
     refreshWeb3Incidents,
     summarizeArticles,
