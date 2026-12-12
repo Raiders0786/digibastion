@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertIsDue, deliveryAlerts, type DeliveryHealth } from './delivery-health';
+import { alertIsDue, lastSendWindow, lateSubscribers, deliveryAlerts, type DeliveryHealth } from './delivery-health';
 
 const healthy: DeliveryHealth = {
   rss_last_inserted_at: '2026-10-08T10:00:00Z',
@@ -37,15 +37,47 @@ describe('deliveryAlerts', () => {
       ...healthy,
       overdue_count: 2,
       overdue: [
-        { id: 'a1', frequency: 'daily', last_notified_at: '2026-10-09T03:00:00Z' },
+        { id: 'a1', frequency: 'daily', last_notified_at: '2026-10-05T03:00:00Z' },
         { id: 'b2', frequency: 'weekly', last_notified_at: null },
       ],
     }, new Date('2026-10-08T12:00:00Z'));
     expect(alerts).toEqual([{
       kind: 'digest-overdue',
       summary: '2 of 13 digest subscribers got no digest on time.',
-      lines: ['a1 · daily · last digest 2026-10-09T03:00:00Z', 'b2 · weekly · last digest never'],
+      lines: ['a1 · daily · last digest 2026-10-05T03:00:00Z', 'b2 · weekly · last digest never'],
     }]);
+  });
+});
+
+describe('send-time aware overdue rule', () => {
+  // The two subscribers from 12 December 2026: 9 am at UTC-5 and UTC-7, last served on 23 October.
+  const rows = [
+    { id: 'east', frequency: 'daily', last_notified_at: '2026-10-23T14:00:05Z', preferred_hour: 9, timezone_offset: -5, preferred_day: 0 },
+    { id: 'west', frequency: 'daily', last_notified_at: '2026-10-23T16:00:05Z', preferred_hour: 9, timezone_offset: -7, preferred_day: 0 },
+  ];
+  const outage = { ...healthy, rss_last_inserted_at: '2026-12-12T10:17:00Z', overdue_count: 2, overdue: rows, database_started_at: '2026-12-12T10:03:00Z' };
+
+  it('finds each subscriber\'s latest send time', () => {
+    expect(lastSendWindow(rows[0], new Date('2026-12-12T10:26:00Z'))?.toISOString()).toBe('2026-12-11T14:00:00.000Z');
+    expect(lastSendWindow(rows[0], new Date('2026-12-12T14:30:00Z'))?.toISOString()).toBe('2026-12-12T14:00:00.000Z');
+    expect(lastSendWindow({ ...rows[0], frequency: 'weekly', preferred_day: 1 }, new Date('2026-12-12T10:26:00Z'))?.toISOString()).toBe('2026-12-07T14:00:00.000Z');
+  });
+
+  it('does not call a subscriber late while their send time is still ahead after a restart', () => {
+    expect(deliveryAlerts(outage, new Date('2026-12-12T10:26:00Z'))).toEqual([]);
+    expect(deliveryAlerts(outage, new Date('2026-12-12T15:30:00Z'))).toEqual([]);
+  });
+
+  it('calls a subscriber late once their send time passed two hours ago with nothing sent', () => {
+    const alerts = deliveryAlerts(outage, new Date('2026-12-12T16:05:00Z'));
+    expect(alerts.map((alert) => alert.summary)).toEqual(['1 of 13 digest subscribers got no digest on time.']);
+    expect(alerts[0].lines[0]).toContain('east');
+    expect(lateSubscribers(outage, new Date('2026-12-12T18:05:00Z')).map((row) => row.id)).toEqual(['east', 'west']);
+  });
+
+  it('clears once the send lands', () => {
+    const served = { ...outage, overdue: [{ ...rows[0], last_notified_at: '2026-12-12T14:00:07Z' }] };
+    expect(lateSubscribers(served, new Date('2026-12-12T16:05:00Z'))).toEqual([]);
   });
 });
 
