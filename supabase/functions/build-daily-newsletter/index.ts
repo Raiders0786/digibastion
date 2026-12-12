@@ -27,6 +27,7 @@ const UNCONFIRMED_LIMIT = 50;
 const UNCONFIRMED_LOOKBACK_MS = 7 * DAY_MS;
 const STATUS_EVENT_LIMIT = 500;
 const CHUNK = 100;
+import { digestPublishedFloor } from '../_shared/digest-logic.ts';
 const ARTICLE_COLUMNS = 'id, uid, title, summary, severity, category, link, source_name, cve_id, tags, affected_technologies, created_at, metadata';
 const REBUILDABLE_STATUSES = ['draft', 'ready', 'failed'];
 
@@ -100,6 +101,9 @@ async function loadRecent(db: Db, start: string, end: string): Promise<Newslette
     .select(ARTICLE_COLUMNS)
     .gte('created_at', start)
     .lt('created_at', end)
+    // Picked by when we collected it, so late reports still go out once; the
+    // source-date floor keeps a catch-up import after an outage out of the brief.
+    .gte('published_at', digestPublishedFloor(new Date(end), 'daily').toISOString())
     .order('created_at', { ascending: false })
     .limit(RECENT_LIMIT);
   if (error) throw new Error('Recent articles could not be read');
@@ -115,6 +119,7 @@ async function loadStillUnconfirmed(db: Db, end: string): Promise<NewsletterItem
     .eq('metadata->>verification_status', 'unverified')
     .gt('created_at', since)
     .lt('created_at', end)
+    .gte('published_at', digestPublishedFloor(new Date(since), 'daily').toISOString())
     .order('created_at', { ascending: false })
     .limit(UNCONFIRMED_LIMIT);
   if (error) throw new Error('Unconfirmed incidents could not be read');

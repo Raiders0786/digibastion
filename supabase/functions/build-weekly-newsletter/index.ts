@@ -37,6 +37,8 @@ const VULNERABILITY_QUERY_LIMIT = 500;
 const WEEK_RECORDS_LIMIT = 1000;
 const KNOWN_PROJECTS_LIMIT = 5000;
 const KNOWN_PROJECTS_LOOKBACK_MS = 365 * DAY_MS;
+// The source-date floor keeps a catch-up import after an outage out of the weekly.
+import { digestPublishedFloor } from '../_shared/digest-logic.ts';
 const ARTICLE_COLUMNS = 'id, uid, title, summary, severity, category, link, source_name, cve_id, tags, affected_technologies, created_at, metadata';
 const REBUILDABLE_STATUSES = ['draft', 'ready', 'failed'];
 
@@ -109,6 +111,7 @@ async function loadIncidents(db: Db, start: string, end: string): Promise<Newsle
     .eq('metadata->>is_web3_incident', 'true')
     .gte('created_at', start)
     .lt('created_at', end)
+    .gte('published_at', digestPublishedFloor(new Date(end), 'weekly').toISOString())
     .order('created_at', { ascending: false })
     .limit(INCIDENT_LIMIT);
   if (error) throw new Error('Weekly incidents could not be read');
@@ -122,6 +125,7 @@ async function loadVulnerabilities(db: Db, start: string, end: string): Promise<
     .in('severity', ['critical', 'high'])
     .gte('created_at', start)
     .lt('created_at', end)
+    .gte('published_at', digestPublishedFloor(new Date(end), 'weekly').toISOString())
     .order('created_at', { ascending: false })
     .limit(VULNERABILITY_QUERY_LIMIT);
   if (error) throw new Error('Weekly vulnerabilities could not be read');
@@ -135,6 +139,7 @@ async function loadWeekRecords(db: Db, start: string, end: string): Promise<News
     .select(ARTICLE_COLUMNS)
     .gte('created_at', start)
     .lt('created_at', end)
+    .gte('published_at', digestPublishedFloor(new Date(end), 'weekly').toISOString())
     .order('created_at', { ascending: false })
     .limit(WEEK_RECORDS_LIMIT);
   if (error) throw new Error('Weekly records could not be read');

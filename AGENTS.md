@@ -20,5 +20,5 @@
 - `.github/workflows/threat-intel-heartbeat.yml` checks the backend and article freshness from outside and opens a GitHub issue; in-database monitoring goes silent when the database itself is stopped, so never rely on it alone.
 - Delivery and job alarms count silence from the later of the last run and the database start, and a subscriber is late only after their own send time has passed by two hours; a restart or a send time still ahead must not raise a critical alert, while RSS staleness is never forgiven.
 - Public pages that show live incidents also reload on a timer through `useAutoRefresh`; the live connection alone can drop silently.
-- Real-time alert emails only cover records whose source date is within `MAX_REPORT_AGE_MS`; a catch-up import after an outage must not email old incidents as new.
+- Every email and post that picks records by collection time also applies a source-date floor (`MAX_REPORT_AGE_MS` for real-time alerts, `digestPublishedFloor` for daily and weekly editions); a catch-up import after an outage must not present old incidents as new.
 - Firecrawl calls use the `/v2` API and failed provider calls record the HTTP status; `/v1` was removed and failed silently as "0 incidents".
