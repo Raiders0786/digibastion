@@ -18,3 +18,5 @@
 - No personal email addresses in migrations, seeds, functions or docs, only role addresses on `@digibastion.com`; the repo is public.
 - Run `npm run seo:generate` after changing a route, guide or checklist; the sitemap, `llms.txt` and `llms-full.txt` are generated from the same data and a test fails when they drift.
 - `.github/workflows/threat-intel-heartbeat.yml` checks the backend and article freshness from outside and opens a GitHub issue; in-database monitoring goes silent when the database itself is stopped, so never rely on it alone.
+- Delivery and job alarms count silence from the later of the last run and the database start, and a subscriber is late only after their own send time has passed by two hours; a restart or a send time still ahead must not raise a critical alert, while RSS staleness is never forgiven.
+- Public pages that show live incidents also reload on a timer through `useAutoRefresh`; the live connection alone can drop silently.
