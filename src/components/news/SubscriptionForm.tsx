@@ -108,7 +108,7 @@ export const SubscriptionForm = (props: SubscriptionFormProps) => {
 
     const validation = subscriberSchema.safeParse({ name: name || undefined, email, categories: form.categories });
     if (!validation.success) {
-      const firstError = validation.error.errors[0]?.message || "Invalid input";
+      const firstError = validation.error.issues[0]?.message || "Invalid input";
       toast({
         title: "Validation Error",
         description: firstError,

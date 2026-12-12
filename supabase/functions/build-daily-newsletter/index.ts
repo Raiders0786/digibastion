@@ -11,6 +11,7 @@ import {
   type StatusChange,
 } from '../_shared/newsletter-content.ts';
 import { SITE_URL } from '../_shared/site-urls.ts';
+import { newsletterCoverage } from '../_shared/newsletter-coverage.ts';
 
 // Builds the shared daily brief for one UTC day (cron 00:05 UTC) into
 // newsletter_issues. send-newsletters filters it per subscriber at their
@@ -274,16 +275,20 @@ Deno.serve(async (req) => {
   const db = createClient(supabaseUrl, serviceKey);
   let recordsFound = 0;
   try {
-    const [recent, stillUnconfirmed, statusChanges] = await Promise.all([
+    const [recent, stillUnconfirmed, statusChanges, coverageRuns] = await Promise.all([
       loadRecent(db, period.periodStart, period.periodEnd),
       loadStillUnconfirmed(db, period.periodEnd),
       loadStatusChanges(db, period.periodStart, period.periodEnd),
+      db.from('threat_intel_ingestion_runs').select('attempted_at').eq('pipeline', 'rss').eq('success', true)
+        .gte('attempted_at', new Date(Date.parse(period.periodStart) - 2 * 3_600_000).toISOString())
+        .lt('attempted_at', period.periodEnd).order('attempted_at').limit(1000),
     ]);
     recordsFound = recent.length + stillUnconfirmed.length + statusChanges.length;
-    const content = buildDailyBriefContent({ issueDate, ...period, recent, stillUnconfirmed, statusChanges });
+    const coverage = coverageRuns.error ? 'incomplete' : newsletterCoverage(period.periodStart, period.periodEnd, (coverageRuns.data ?? []).map((run) => run.attempted_at));
+    const content = buildDailyBriefContent({ issueDate, ...period, recent, stillUnconfirmed, statusChanges, coverage });
     const counts = summarize(content);
 
-    if (dryRun) return json({ success: true, dryRun: true, issueDate, ...counts });
+    if (dryRun) return json({ success: true, dryRun: true, issueDate, coverage, ...counts });
 
     const saved = await saveIssue(db, content, force, now);
     const metadata = { issue_date: issueDate, issue_id: saved.id, ...counts, ...('skipped' in saved ? { skipped: saved.skipped } : { rebuilt: saved.rebuilt }) };

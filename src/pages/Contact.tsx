@@ -64,7 +64,7 @@ const Contact = () => {
     // Validate inputs
     const validation = contactSchema.safeParse(rawData);
     if (!validation.success) {
-      const firstError = validation.error.errors[0]?.message || "Invalid input";
+      const firstError = validation.error.issues[0]?.message || "Invalid input";
       toast({
         title: "Validation Error",
         description: firstError,

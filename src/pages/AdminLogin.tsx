@@ -74,7 +74,7 @@ export default function AdminLogin() {
     // Validate input
     const validation = loginSchema.safeParse({ email, password });
     if (!validation.success) {
-      setError(validation.error.errors[0]?.message || 'Invalid input');
+      setError(validation.error.issues[0]?.message || 'Invalid input');
       return;
     }
 

@@ -181,7 +181,9 @@ Deno.serve(async (req) => {
     const failedRuns = result.failed_runs || 0;
     const timeoutCount = result.timeout_errors || 0;
     const failedRequests = result.http_errors || 0;
-    const delivery = await checkDeliveryHealth(supabase, resendApiKey, requestingUserEmail);
+    const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+    const dryRun = body.dryRun === true;
+    const delivery = await checkDeliveryHealth(supabase, dryRun ? undefined : resendApiKey, requestingUserEmail);
     const staleExecution = executionIsStale(enrichedJobs, new Date());
     const deliveryUnhealthy = !delivery || delivery.alerts.length > 0;
     const successRate = totalRuns > 0 ? ((totalRuns - failedRuns) / totalRuns * 100) : 0;
@@ -190,7 +192,7 @@ Deno.serve(async (req) => {
     // Determine health status
     const healthStatus = staleExecution || deliveryUnhealthy ? 'critical' : failedRuns === 0 && timeoutCount === 0 ? 'healthy' :
                         failedRuns > 5 || timeoutCount > 10 ? 'critical' : 'warning';
-    const healthMessage = staleExecution ? 'RSS or newsletter scheduled execution is missing or overdue' : deliveryUnhealthy ? 'Delivery health is unavailable or reports overdue delivery' : failedRuns === 0 && timeoutCount === 0
+    const healthMessage = staleExecution ? 'RSS or newsletter scheduled execution is missing or overdue' : !delivery ? 'Delivery health could not be read; check function permissions and logs' : delivery.alerts.length > 0 ? delivery.alerts.map((alert) => alert.summary).join(' ') : failedRuns === 0 && timeoutCount === 0
       ? 'All cron jobs running normally' 
       : `${failedRuns} failed runs, ${timeoutCount} timeouts in last 24h`;
 
@@ -214,7 +216,7 @@ Deno.serve(async (req) => {
     }
 
     // Check if we need to send a critical alert
-    if (healthStatus === 'critical' && resendApiKey) {
+    if (!dryRun && healthStatus === 'critical' && resendApiKey) {
       // Check if we already sent an alert in the last hour
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       const { data: recentAlerts } = await supabase

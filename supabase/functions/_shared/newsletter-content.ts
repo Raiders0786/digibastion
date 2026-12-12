@@ -77,6 +77,8 @@ export interface DailyBriefContent {
    */
   updates?: NewsletterItem[];
   action: SecurityAction;
+  /** Missing on older editions: an empty archive is not proof of a quiet day. */
+  coverage?: 'complete' | 'incomplete';
   /** Set by the sender, never stored: nothing matched this subscriber's filters. */
   quiet?: QuietBrief;
 }

@@ -270,7 +270,7 @@ describe('updates section', () => {
     expect(buildDailySubject({ ...c, incidents: [] })).toBe('Daily brief, Oct 11: 1 update');
     const { updates: _old, ...legacy } = c;
     expect(isDailyBriefContent(legacy)).toBe(true);
-    expect(buildDailySubject({ ...c, quiet: { filterSummary: 'x', highlights: [] } })).toBe('Daily brief, Oct 11: quiet day, nothing matched your filters');
+    expect(buildDailySubject({ ...c, coverage: 'complete', quiet: { filterSummary: 'x', highlights: [] } })).toBe('Daily brief, Oct 11: quiet day, nothing matched your filters');
   });
 });
 

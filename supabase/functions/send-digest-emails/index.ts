@@ -129,7 +129,7 @@ interface QuietDay {
 function quietDayIntro(quiet: QuietDay, frequency: string): string {
   const period = frequency === 'weekly' ? 'this week' : 'since your last briefing';
   const nothing = `Nothing new matched your filters (${quiet.filterSummary}) ${period}.`;
-  if (quiet.highlights.length === 0) return `${nothing} No other security updates came in either.`;
+  if (quiet.highlights.length === 0) return `${nothing} No other matching reports were collected. Collection coverage is not confirmed, so this does not mean no security incidents occurred.`;
   return `${nothing} Here ${quiet.highlights.length === 1 ? 'is the top other update' : `are the top ${quiet.highlights.length} other updates`} from the same period.`;
 }
 
@@ -799,7 +799,7 @@ serve(async (req) => {
         const periodLabel = sub.frequency === 'weekly' ? 'Weekly' : 'Daily';
         const criticalCount = matchingArticles.filter(a => a.severity === 'critical').length;
         const subject = quiet
-          ? `${periodLabel} security briefing · quiet ${sub.frequency === 'weekly' ? 'week' : 'day'}, nothing matched your filters`
+          ? `${periodLabel} security briefing · no matching reports collected`
           : criticalCount > 0
           ? `${periodLabel} security briefing · ${criticalCount} critical · ${matchingArticles.length} updates`
           : `${periodLabel} security briefing · ${matchingArticles.length} update${matchingArticles.length === 1 ? '' : 's'}`;

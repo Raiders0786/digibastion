@@ -161,10 +161,12 @@ function moreText(ctx: RenderContext): string {
 }
 
 function quietLine(c: DailyBriefContent): string | null {
+  if (c.coverage === 'incomplete') return 'Collection coverage for this reporting period is incomplete. These are the reports available in this edition, not a complete account of security activity. Check the live threat feed for reports added since this edition closed.';
   if (!c.quiet) return null;
   const nothing = `Nothing new matched your filters (${c.quiet.filterSummary}) today.`;
   const count = c.quiet.highlights.length;
-  if (count === 0) return `${nothing} No other security updates came in either.`;
+  if (count === 0 && c.coverage !== 'complete') return 'Collection coverage for this reporting period is incomplete or could not be confirmed. There are no matching reports in this edition, but this does not mean no security incidents occurred. Check the live threat feed for reports added since this edition closed.';
+  if (count === 0) return `${nothing} No other reports were collected within your content scope for this reporting period.`;
   return `${nothing} Here ${count === 1 ? 'is the top other update' : `are the top ${count} other updates`} from the same day.`;
 }
 

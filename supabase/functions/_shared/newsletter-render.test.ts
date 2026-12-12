@@ -101,6 +101,21 @@ function content(overrides: Partial<Parameters<typeof buildDailyBriefContent>[0]
 const SECTION_TITLES = ['Incidents', 'Still unconfirmed', 'Status changes', 'Vulnerabilities and supply-chain', 'One thing to do today'];
 
 describe('renderDailyBriefEmail', () => {
+  it('does not describe the stopped-ingestion day as quiet, including legacy editions', () => {
+    for (const coverage of [undefined, 'incomplete'] as const) {
+      const c = { ...content({ recent: [], statusChanges: [], coverage }), quiet: { filterSummary: 'high severity', highlights: [] } };
+      const rendered = renderDailyBriefEmail(c, ctx);
+      expect(rendered.subject).not.toContain('quiet day');
+      expect(rendered.text).toContain('coverage');
+      expect(rendered.text).not.toContain('No other security updates came in either');
+    }
+  });
+  it('flags incomplete coverage even when the edition has collected reports', () => {
+    const rendered = renderDailyBriefEmail(content({ coverage: 'incomplete' }), ctx);
+    expect(rendered.subject).toBe('Daily brief, Oct 11: collection coverage incomplete');
+    expect(rendered.text).toContain('not a complete account of security activity');
+    expect(rendered.text).toContain('Source:');
+  });
   it('renders all five section titles when populated', () => {
     const { html, text, subject } = renderDailyBriefEmail(content(), ctx);
     for (const title of SECTION_TITLES) {

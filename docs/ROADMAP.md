@@ -36,6 +36,13 @@ its data.
 
 ## Now
 
+### Delivery recovery verification, December 12
+
+- Done: deployed and checked explicit cron health diagnostics and incomplete collection coverage without rewriting sent issues.
+- Done: patched production dependencies in both dependency lockfiles; checked the public threat feed and validation in the preview.
+- Remaining dependency risk: npm reports moderate development-tool advisories; some suggested fixes require downgrading the PWA tooling or typography plugin.
+- Confirm the remaining two overdue daily deliveries after their 14:00 and 16:00 UTC local-time windows; investigate the earlier scheduler interruption.
+
 ### 1. Finish the newsletter launch
 
 - Done: `send-newsletters` covers everything the legacy digest sends (a parity

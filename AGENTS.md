@@ -1,6 +1,8 @@
 # Project Architecture Rules
 
 - Newsletter dispatch recovers only missing current editions and overdue current-period sends through the existing idempotent ledger; this heals missed builds without replaying an email backlog or rewriting sent editions.
+- Daily editions record successful RSS coverage across their closed period; empty editions without confirmed coverage must not claim the day was quiet.
+- Cron monitor dry runs never send notifications; health messages name delivery failures separately from unavailable health data.
 - Cron health requires recent RSS and newsletter execution plus delivery freshness, not just successful observed requests; a stopped scheduler must never appear healthy.
 - RSS publisher requests have bounded timeouts and concurrency and inserts ignore UID conflicts in batches; one stalled publisher cannot prevent other sources from being saved.
 

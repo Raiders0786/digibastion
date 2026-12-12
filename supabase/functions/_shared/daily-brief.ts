@@ -28,6 +28,7 @@ export interface DailyBriefInput {
   recent: NewsletterItem[];
   stillUnconfirmed: NewsletterItem[];
   statusChanges: StatusChange[];
+  coverage?: 'complete' | 'incomplete';
 }
 
 const DAY_MS = 86_400_000;
@@ -137,6 +138,7 @@ export function buildDailyBriefContent(input: DailyBriefInput): DailyBriefConten
     vulnerabilities,
     updates,
     action,
+    ...(input.coverage ? { coverage: input.coverage } : {}),
   };
 }
 
@@ -208,6 +210,8 @@ export function shortIssueDate(issueDate: string): string {
  */
 export function buildDailySubject(c: DailyBriefContent): string {
   const base = `Daily brief, ${shortIssueDate(c.issueDate)}`;
+  if (c.coverage === 'incomplete') return `${base}: collection coverage incomplete`;
+  if (c.quiet && c.coverage !== 'complete' && c.quiet.highlights.length === 0) return `${base}: report coverage unavailable`;
   if (c.quiet) return `${base}: quiet day, nothing matched your filters`;
   const featured = c.incidents.length + c.unconfirmed.length + c.statusChanges.length + c.vulnerabilities.length;
   const updates = c.updates?.length ?? 0;
