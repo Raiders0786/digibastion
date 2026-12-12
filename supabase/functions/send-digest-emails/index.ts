@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { skipLegacyDelivery } from './test-delivery-policy.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.117.2";
 import {
   describeDigestFilters,
@@ -432,14 +433,6 @@ serve(async (req) => {
     });
   }
 
-  // Cutover switch: once the postal address is set, send-newsletters serves
-  // daily and weekly subscribers. Unset it to roll back to this function.
-  if (readPostalAddress(Deno.env.get('NEWSLETTER_POSTAL_ADDRESS'))) {
-    return new Response(JSON.stringify({ success: true, skipped: 'newsletters_live' }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
   try {
     // Parse request body
     let targetHour: number | null = null;
@@ -486,6 +479,14 @@ serve(async (req) => {
     if (testEmail && (!adminEmail || testEmail !== adminEmail)) {
       return new Response(JSON.stringify({ error: 'Test digests can only be sent to the signed-in administrator.' }), {
         status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Keep scheduled legacy delivery disabled after cutover. An authenticated
+    // administrator can still preview current reports without sending to subscribers.
+    if (skipLegacyDelivery(Boolean(readPostalAddress(Deno.env.get('NEWSLETTER_POSTAL_ADDRESS'))), testEmail, adminEmail)) {
+      return new Response(JSON.stringify({ success: true, skipped: 'newsletters_live' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

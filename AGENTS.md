@@ -1,5 +1,7 @@
 # Project Architecture Rules
 
+- Legacy digest delivery stays disabled after newsletter cutover, except for a signed-in administrator's own live-data test; previews must not change subscriber schedules.
+
 - Newsletter dispatch recovers only missing current editions and overdue current-period sends through the existing idempotent ledger; this heals missed builds without replaying an email backlog or rewriting sent editions.
 - Daily editions record successful RSS coverage across their closed period; empty editions without confirmed coverage must not claim the day was quiet.
 - Cron monitor dry runs never send notifications; health messages name delivery failures separately from unavailable health data.
