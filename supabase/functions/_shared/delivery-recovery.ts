@@ -50,3 +50,35 @@ export function overdueJobGroups(jobs: JobRun[], now: Date, runningSince?: strin
 export function executionIsStale(jobs: JobRun[], now: Date, runningSince?: string | null): boolean {
   return overdueJobGroups(jobs, now, runningSince).length > 0;
 }
+
+/** A job must fail this many runs in a row, with no success between, before it is critical. */
+export const CRITICAL_FAILURE_STREAK = 2;
+/** Below this share of successful runs in the window the whole scheduler is critical. */
+export const CRITICAL_SUCCESS_RATE = 80;
+
+type JobOutcome = { jobname: string; active: boolean; consecutive_failures?: number };
+
+/**
+ * Health of the scheduled runs themselves. One failed run that the next run
+ * recovered from is a warning, never a critical alert: every job here runs
+ * again on its schedule and picks up what the failed run left. A job that
+ * keeps failing, or a broad failure across jobs, is critical.
+ */
+export function runHealth(jobs: JobOutcome[], totalRuns: number, failedRuns: number): { status: 'healthy' | 'warning' | 'critical'; message: string } {
+  const stuck = jobs.filter((job) => job.active && (job.consecutive_failures ?? 0) >= CRITICAL_FAILURE_STREAK);
+  if (stuck.length > 0) {
+    return { status: 'critical', message: `Jobs failing repeatedly: ${stuck.map((job) => `${job.jobname} (last ${job.consecutive_failures} runs)`).join(', ')}` };
+  }
+  const successRate = totalRuns > 0 ? (totalRuns - failedRuns) / totalRuns * 100 : 100;
+  if (totalRuns > 0 && successRate < CRITICAL_SUCCESS_RATE) {
+    return { status: 'critical', message: `${failedRuns} of ${totalRuns} runs failed in the last 24h` };
+  }
+  if (failedRuns === 0) return { status: 'healthy', message: 'All cron jobs running normally' };
+  const failing = jobs.filter((job) => job.active && (job.consecutive_failures ?? 0) > 0).map((job) => job.jobname);
+  return {
+    status: 'warning',
+    message: failing.length > 0
+      ? `${failedRuns} failed runs in the last 24h; last run failed, waiting for the next: ${failing.join(', ')}`
+      : `${failedRuns} one-off failed runs in the last 24h, each recovered on the next run`,
+  };
+}

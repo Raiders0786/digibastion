@@ -472,9 +472,12 @@ serve(async (req) => {
       counts[article.category] = (counts[article.category] || 0) + 1;
       return counts;
     }, {});
+    const collected = feeds.length > 0 && errors.length < feeds.length && writeErrorCount === 0;
     await recordIngestionRun(supabase, {
       pipeline: 'rss', attempted_at: attemptedAt, completed_at: new Date().toISOString(),
-      success: errors.length === 0 && writeErrorCount === 0,
+      // One publisher failing does not fail the run: the other sources were
+      // collected and saved. The feed error stays in error_summary.
+      success: collected,
       records_found: allArticles.length, records_inserted: insertedCount,
       records_invalid: errors.length + writeErrorCount, duration_ms: Date.now() - startedAt,
       error_summary: errors.length || writeErrorCount
@@ -510,7 +513,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        success: feeds.length > 0 && errors.length < feeds.length && writeErrorCount === 0,
+        success: collected,
         partial: errors.length > 0 || writeErrorCount > 0,
         message: `Processed ${feeds.length} feeds`,
         articlesFound: allArticles.length,

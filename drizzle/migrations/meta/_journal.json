@@ -92,6 +92,13 @@
       "when": 1797071982616,
       "tag": "0012_delivery_send_time_health",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797148519169,
+      "tag": "0013_retire_legacy_digest_jobs",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import { Resend } from 'npm:resend@4.0.0';
 import { alertIsDue, deliveryAlerts, type DeliveryAlert, type DeliveryHealth } from '../_shared/delivery-health.ts';
-import { overdueJobGroups } from '../_shared/delivery-recovery.ts';
+import { overdueJobGroups, runHealth } from '../_shared/delivery-recovery.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -17,6 +17,7 @@ interface CronJobStatus {
   last_error?: string;
   recent_failures: number;
   recent_successes: number;
+  consecutive_failures?: number;
 }
 
 interface HealthSnapshot {
@@ -191,11 +192,9 @@ Deno.serve(async (req) => {
     const successRateStr = successRate.toFixed(1);
 
     // Determine health status
-    const healthStatus = staleExecution || deliveryUnhealthy ? 'critical' : failedRuns === 0 && timeoutCount === 0 ? 'healthy' :
-                        failedRuns > 5 || timeoutCount > 10 ? 'critical' : 'warning';
-    const healthMessage = staleExecution ? `Scheduled jobs missing or overdue: ${overdueGroups.join(', ')}` : !delivery ? 'Delivery health could not be read; check function permissions and logs' : delivery.alerts.length > 0 ? delivery.alerts.map((alert) => alert.summary).join(' ') : failedRuns === 0 && timeoutCount === 0
-      ? 'All cron jobs running normally' 
-      : `${failedRuns} failed runs, ${timeoutCount} timeouts in last 24h`;
+    const runs = runHealth(enrichedJobs, totalRuns, failedRuns);
+    const healthStatus = staleExecution || deliveryUnhealthy ? 'critical' : runs.status;
+    const healthMessage = staleExecution ? `Scheduled jobs missing or overdue: ${overdueGroups.join(', ')}` : !delivery ? 'Delivery health could not be read; check function permissions and logs' : delivery.alerts.length > 0 ? delivery.alerts.map((alert) => alert.summary).join(' ') : runs.message;
 
     // Store health snapshot (every request, will be deduplicated by cleanup)
     const { error: snapshotError } = await supabase
@@ -246,7 +245,7 @@ Deno.serve(async (req) => {
                 </p>
                 <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; margin: 16px 0;">
                   <p style="margin: 0; color: #991b1b;"><strong>Status:</strong> ${healthStatus.toUpperCase()}</p>
-                  <p style="margin: 8px 0 0 0; color: #991b1b;"><strong>Message:</strong> ${healthMessage}</p>
+                  <p style="margin: 8px 0 0 0; color: #991b1b;"><strong>Message:</strong> ${escapeHtml(healthMessage)}</p>
                 </div>
                 <h2 style="color: #374151; font-size: 18px;">Summary (Last 24h)</h2>
                 <ul style="color: #4b5563;">

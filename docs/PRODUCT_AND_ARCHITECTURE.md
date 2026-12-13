@@ -393,7 +393,6 @@ secret through `public.get_cron_auth_headers()`, and records the request id in
 | `fetch-web3-incidents-6hourly` | `30 */6 * * *` | `fetch-web3-incidents` |
 | `summarize-articles-6hourly` | `45 */6 * * *` | `summarize-article` `{"limit":20}` |
 | `send-newsletters-00`, `-15`, `-30`, `-45` | `0,15,30,45 * * * *` | `send-newsletters` |
-| `send-digests-hourly-00`, `-15`, `-30`, `-45` | `0,15,30,45 * * * *` | `send-digest-emails` (legacy) |
 | `build-daily-newsletter` | `5 0 * * *` | `build-daily-newsletter` |
 | `build-weekly-newsletter` | `10 0 * * 1` | `build-weekly-newsletter` |
 | `post-weekly-telegram` | `0 1 * * 1` | `post-telegram-alerts` `{"mode":"weekly"}` |

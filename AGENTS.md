@@ -4,8 +4,11 @@
 
 - Newsletter dispatch recovers only missing current editions and overdue current-period sends through the existing idempotent ledger; this heals missed builds without replaying an email backlog or rewriting sent editions.
 - Daily editions record successful RSS coverage across their closed period; empty editions without confirmed coverage must not claim the day was quiet.
+- A failed scheduled run is critical only when the same job fails `CRITICAL_FAILURE_STREAK` runs in a row or the success rate drops below `CRITICAL_SUCCESS_RATE`; a one-off gateway error that the next run recovers from is a warning and sends no email.
+- No scheduled job calls `send-digest-emails`; after cutover it sends nothing and each call is only another request that can fail.
 - Cron monitor dry runs never send notifications; health messages name delivery failures separately from unavailable health data.
 - Cron health requires recent execution of every collection, alert and delivery job listed in `REQUIRED_JOB_GROUPS` plus delivery freshness, not just successful observed requests; a stopped scheduler or a single dropped job must never appear healthy.
+- An RSS run is recorded as successful when at least one publisher was collected and every article write succeeded, with failed publishers named in `error_summary`; daily coverage and admin health read that flag, so one flaky publisher must not mark the hour as uncollected.
 - RSS publisher requests have bounded timeouts and concurrency and inserts ignore UID conflicts in batches; one stalled publisher cannot prevent other sources from being saved.
 
 - External threat-intelligence providers use isolated protected ingestion functions that normalize into `news_articles`; this preserves source independence and keeps credentials server-only.

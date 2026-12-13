@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { executionIsStale, overdueJobGroups, isDeliveryOverdue, recoveryWeeklyDate } from './delivery-recovery';
+import { executionIsStale, overdueJobGroups, isDeliveryOverdue, recoveryWeeklyDate, runHealth } from './delivery-recovery';
 
 const now = new Date('2026-12-12T10:13:00Z');
 const zone = { kind: 'offset' as const, offsetMinutes: 0 };
@@ -40,5 +40,34 @@ describe('delivery recovery', () => {
     expect(overdueJobGroups(afterOutage, new Date('2026-12-12T23:30:00Z'), '2026-12-12T10:03:21Z')).toContain('Web3 incidents');
     expect(overdueJobGroups(afterOutage.slice(0, 5), now, '2026-12-12T10:03:21Z')).toEqual(['Web3 incidents']);
     expect(overdueJobGroups([], now, '2026-12-12T10:03:21Z')).toHaveLength(6);
+  });
+});
+
+describe('scheduled run health', () => {
+  const job = (jobname: string, consecutive_failures = 0, active = true) => ({ jobname, active, consecutive_failures });
+  it('keeps the 13 December alert quiet: 7 scattered gateway errors in 121 runs, all recovered', () => {
+    const result = runHealth([job('send-newsletters-15'), job('fetch-rss-news-hourly')], 121, 7);
+    expect(result.status).toBe('warning');
+    expect(result.message).toContain('recovered on the next run');
+  });
+  it('is healthy with no failed run', () => {
+    expect(runHealth([job('fetch-rss-news-hourly')], 134, 0).status).toBe('healthy');
+  });
+  it('warns, and names the job, after a single failed last run', () => {
+    const result = runHealth([job('fetch-rss-news-hourly', 1)], 134, 1);
+    expect(result.status).toBe('warning');
+    expect(result.message).toContain('fetch-rss-news-hourly');
+  });
+  it('is critical when one job fails twice in a row', () => {
+    const result = runHealth([job('fetch-rss-news-hourly', 2), job('send-newsletters-15')], 134, 2);
+    expect(result.status).toBe('critical');
+    expect(result.message).toContain('fetch-rss-news-hourly (last 2 runs)');
+  });
+  it('ignores a switched-off job that kept failing', () => {
+    expect(runHealth([job('old-job', 5, false)], 134, 5).status).toBe('warning');
+  });
+  it('is critical when more than a fifth of all runs fail', () => {
+    expect(runHealth([job('a')], 100, 21).status).toBe('critical');
+    expect(runHealth([job('a')], 100, 20).status).toBe('warning');
   });
 });
