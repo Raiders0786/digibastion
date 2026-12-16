@@ -490,6 +490,9 @@ export const OpsecQuiz = ({ isOpen, onClose }: OpsecQuizProps) => {
 
         const serverResult = await response.json();
         if (response.ok && serverResult.success) {
+          if (username !== 'anon' && serverResult.leaderboard_recorded === false) {
+            toast.info(serverResult.message);
+          }
           const authoritativeScore = serverResult.result?.score ?? avgScore;
           const authoritativeCategories = serverResult.result?.categoryScores ?? categoryScores;
           const authoritativeCharacter = getCryptoCharacter(authoritativeScore);

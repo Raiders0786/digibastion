@@ -28,3 +28,6 @@
 - Every email and post that picks records by collection time also applies a source-date floor (`MAX_REPORT_AGE_MS` for real-time alerts, `digestPublishedFloor` for daily and weekly editions); a catch-up import after an outage must not present old incidents as new.
 - Firecrawl calls use the `/v2` API and failed provider calls record the HTTP status; `/v1` was removed and failed silently as "0 incidents".
 - Cron request tracking upserts reused `pg_net` IDs and daily maintenance deletes tracking rows after 7 days; a restarted request sequence must never roll back a scheduled HTTP request.
+- Cron tracker locals use a distinct prefix and conflicts name the primary-key constraint; PL/pgSQL must never confuse a local request number with a column.
+- Public quiz submissions insert scores with conflict-ignore only, never update a claimed username; an unauthenticated name cannot prove ownership.
+- Quiz public names use a unique normalized submission reservation; preserve historical duplicate score rows while preventing new concurrent name claims.

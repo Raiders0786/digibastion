@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
+import { recordFirstScore } from './record-score.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -113,24 +114,15 @@ Deno.serve(async (req) => {
     const { data: claimed, error: claimError } = await supabase.from('quiz_sessions').update({ completed_at: new Date().toISOString() }).eq('id', session.id).is('completed_at', null).select('id').maybeSingle();
     if (claimError || !claimed) return json({ error: 'This quiz session has already been submitted.' }, 409);
 
-    if (username !== 'anon') {
-      const { data: existing } = await supabase.from('quiz_scores').select('id, score').eq('username', username).maybeSingle();
-      if (!existing) {
-        const { error } = await supabase.from('quiz_scores').insert({ username, score, badge_count: badges.length, character_rank: character });
-        if (error) {
-          await supabase.from('quiz_sessions').update({ completed_at: null }).eq('id', session.id);
-          return json({ error: 'Failed to save score.' }, 500);
-        }
-      } else if (score > existing.score) {
-        const { error } = await supabase.from('quiz_scores').update({ score, badge_count: badges.length, character_rank: character, created_at: new Date().toISOString() }).eq('id', existing.id);
-        if (error) {
-          await supabase.from('quiz_sessions').update({ completed_at: null }).eq('id', session.id);
-          return json({ error: 'Failed to update score.' }, 500);
-        }
-      }
+    let recorded = false;
+    try {
+      recorded = await recordFirstScore(supabase.from('quiz_scores'), { username, score, badge_count: badges.length, character_rank: character });
+    } catch {
+      await supabase.from('quiz_sessions').update({ completed_at: null }).eq('id', session.id);
+      return json({ error: 'Failed to save score.' }, 500);
     }
 
-    return json({ success: true, message: username === 'anon' ? 'Score verified privately.' : 'Score verified and recorded.', result: { score, categoryScores, character_rank: character, badges } });
+    return json({ success: true, leaderboard_recorded: recorded, message: recorded ? 'Score verified and recorded.' : username === 'anon' ? 'Score verified privately.' : 'Your result is ready. This name already has a leaderboard entry, which has been left unchanged.', result: { score, categoryScores, character_rank: character, badges } });
   } catch (error) {
     console.error('[submit-quiz-score]', error);
     return json({ error: 'An unexpected error occurred' }, 500);
