@@ -623,6 +623,7 @@ export type Database = {
           created_at: string
           id: string
           score: number
+          submission_name: string | null
           username: string
         }
         ComputedFields: never
@@ -632,6 +633,7 @@ export type Database = {
           created_at?: string
           id?: string
           score: number
+          submission_name?: string | null
           username: string
         }
         Update: {
@@ -640,6 +642,7 @@ export type Database = {
           created_at?: string
           id?: string
           score?: number
+          submission_name?: string | null
           username?: string
         }
         Relationships: []
