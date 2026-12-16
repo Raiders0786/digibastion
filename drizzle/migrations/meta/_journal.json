@@ -99,6 +99,13 @@
       "when": 1797148519169,
       "tag": "0013_retire_legacy_digest_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797438664786,
+      "tag": "0014_restart_safe_cron_requests",
+      "breakpoints": true
     }
   ]
 }

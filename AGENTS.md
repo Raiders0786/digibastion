@@ -27,3 +27,4 @@
 - Public pages that show live incidents also reload on a timer through `useAutoRefresh`; the live connection alone can drop silently.
 - Every email and post that picks records by collection time also applies a source-date floor (`MAX_REPORT_AGE_MS` for real-time alerts, `digestPublishedFloor` for daily and weekly editions); a catch-up import after an outage must not present old incidents as new.
 - Firecrawl calls use the `/v2` API and failed provider calls record the HTTP status; `/v1` was removed and failed silently as "0 incidents".
+- Cron request tracking upserts reused `pg_net` IDs and daily maintenance deletes tracking rows after 7 days; a restarted request sequence must never roll back a scheduled HTTP request.
